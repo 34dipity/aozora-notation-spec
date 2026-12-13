@@ -8,7 +8,7 @@
 # pays a multi-minute compile to render a book.
 [tools]
 mdbook = "0.5.4"
-python = "3.15.2"
+python = "3.15.3"
 just = "latest"
 lefthook = "latest"
 "github:crate-ci/committed" = "latest"
