@@ -15,7 +15,7 @@ The kinds, with the family that produces them, are:
 | `ruby` | §6.1 | base + reading |
 | `bouten` | §6.2 | dot/line variant + side |
 | `emphasis` | §6.12 | bold / italic weight (forward-reference form) |
-| `tate-chu-yoko` | §6.3 | rotated run |
+| `combineUpright` | §6.3 | upright run, including any enclosed gaiji |
 | `gaiji` | §6.4 | resolved scalar or description fallback |
 | `kaeriten` | §6.5 | return-mark text |
 | `indent` / `align-end` / `center` | §6.6 | single-line layout markers |
@@ -38,7 +38,7 @@ each with its span; container open/close appear as `containerOpen` / `containerC
 | Ruby | `<ruby>base<rp>(</rp><rt>reading</rt><rp>)</rp></ruby>` (a left-side ruby adds `class="aozora-ruby-left"` on the `<rt>`) |
 | Bouten / bousen | `<em class="aozora-bouten aozora-bouten-<variant> aozora-bouten-<side>">…</em>` |
 | Bold / italic (inline) | `<b class="aozora-futoji">…</b>` / `<i class="aozora-shatai">…</i>` |
-| Tate-chu-yoko | `<span class="aozora-tcy">…</span>` |
+| Tate-chu-yoko | `<span class="aozora-combine-upright">…</span>` |
 | Double-angle quotation | `<span class="aozora-angle-quote">《…》</span>` (display restored from input `≪…≫`) |
 | Gaiji (resolved) | the resolved character, optionally `<span class="aozora-gaiji" …>…</span>` |
 | Gaiji (unresolved) | `<span class="aozora-gaiji" data-description="…">…</span>` |

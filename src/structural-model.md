@@ -5,6 +5,9 @@ This section defines the **structure** built on top: how openers pair with close
 
 ## 7.1 Pairing
 
+The [paired tate-chu-yoko form](notation/tate-chu-yoko.md) has a separate rule.
+It resolves within one line before container pairing and leaves the stack unchanged.
+
 Some constructs are **paired**: an opener and a matching closer with content between them.
 The paired families are:
 
@@ -66,6 +69,9 @@ The matched run may be **adjacent** to the directive (the redundant explicit for
 A processor that serializes **MUST** keep serialization a fixed point: `serialize(parse(serialize(parse(x)))) == serialize(parse(x))`.
 Re-parsing a serialized result **MUST** preserve its semantic structure.
 For well-formed input, canonical serialization follows [ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md) and the notation-family rules, including normalized accent bodies (§4.3).
+The [paired gaiji rule](notation/tate-chu-yoko.md) in §6.3 takes precedence over the forward form in ADR-0003.
+Processors MUST distinguish a paired gaiji target from a forward reference and serialize it between its two markers.
+The enclosed gaiji keeps its address and uses the canonical quoted description.
 
 When parsing reports `unclosed-bracket`, `mismatched-container-close`, or `nested-ruby`, default serialization **MUST** reproduce the entire decoded input byte-for-byte in UTF-8.
 The processor MUST preserve the original BOM, line endings, accent spelling, explicit ruby-base markers, and directive spacing in that case.
