@@ -80,14 +80,14 @@ The corresponding vectors are `body_end` and `forced_break`.
 Section 6.6 accepts modifiers after `ここからN字下げ、` in any order.
 They include `ゴシック体`, `横書き` or `横組み`, `罫囲み`, and `小さい活字`.
 The same form supports centering within an indent with `ページの左右中央に`.
-[ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md) extends [ADR-0003](../docs/adr/0003-canonical-serialization-forms.md) with the canonical spellings and order.
+[ADR-0004](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md) extends [ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md) with the canonical spellings and order.
 See `indent_compound_styled`.
 
 ### Forms preserved as generic annotations
 
 Processors retain unsupported bare bouten and right-side annotation markers as generic annotations under §6.14.
 The survey found no bare ranges for `鎖線`, `破線`, or `黒三角傍点`.
-The forward forms remain normative under [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md).
+The forward forms remain normative under [ADR-0004](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md).
 
 Ruby already defaults to the right.
 The survey found no `の右に…のルビ` or `の右に…の注記` directives.

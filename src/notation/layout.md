@@ -87,84 +87,36 @@ abs-size-keyword  = %s"特大文字" / %s"大文字" / %s"中文字" / %s"小文
 
 ## Semantics
 
-- A **block** opener/closer pair (§7.1) yields a `container` node (family
-  `indent`, `align-end`, or `line-width`) governing the enclosed lines;
-  containers nest (§7.3). Pairing is by **family**, so a `2字下げ` opener pairs
-  with a plain `字下げ終わり` (§7.2). The hanging-indent opener
-  (`ここからN字下げ、折り返してM字下げ`) is the same `indent` family carrying a
-  `wrap` parameter, so it too closes with the shared `字下げ終わり`. The
-  compound opener `ここからN字下げ` followed by a `、`-separated clause stack is
-  likewise the `indent` family — carrying a `center` flag and a `styles` set
-  drawn from the stack — and **all** compound indents close with the single
-  generic `字下げ終わり` (pairing is by family; the **open** payload is
-  authoritative). The redundant explicit compound closer
-  `字下げ終わり、〈X〉も終わり` folds to the canonical `ここで字下げ終わり`.
-- **Compound clause canonicalisation.** The clause stack is **order-independent**
-  on input. The serializer re-emits the recognised clauses in a fixed
-  **canonical order**: `amount字下げ` → `折り返してM字下げ` →
-  `ページの左右中央に` → `{W字詰め | L行W字組みで}` → `ゴシック体` → `横書き` →
-  `罫囲み` → `小さい活字`. **Canonical spellings** are normalised on serialize:
-  `中央揃え` / `左右中央` → `ページの左右中央に`; `ゴチック` → `ゴシック体`;
-  `横組み` → `横書き`. The line-layout clauses `字詰め` (LineWidth) and
-  `字組み` (Kumi) are **distinct** and are never merged. The top-flush hanging
-  form `ここから天付き、折り返してM字下げ` models as amount `0` plus wrap `M` and
-  canonicalises to `ここから0字下げ、折り返してM字下げ`. These canonical picks are
-  fixed by [ADR-0004](../../docs/adr/0004-compound-indent-and-rare-bouten.md)
-  (extending [ADR-0003](../../docs/adr/0003-canonical-serialization-forms.md)).
-- **Decline-whole on any unknown clause (losslessness).** A compound opener
-  governs a container **only when every clause is recognised**. If **any**
-  clause is unrecognised (e.g. `横組み右揃えで`, `数式`,
-  `本文よりひとまわり大きい太ゴシック体`, or an embedded forward reference such
-  as `「」は返り点`), the **whole** `［＃…］` is retained as a generic annotation
-  (§6.14), reports
-  [`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive),
-  and round-trips **byte-exact**. A partially-recognised set never opens a
-  container.
-- The **line-width** opener (`ここからN字詰め`) is the `line-width` family
-  carrying a `width` parameter; it is **block-only** (no single-line form) and
-  closes with `字詰め終わり` (§7.2).
-- The **end-align** block opener (`ここから地付き` / `ここから地からN字上げ`) is
-  the `align-end` family carrying an `offset` parameter, closed by **either**
-  `字上げ終わり` or `地付き終わり` (pairing is by family, §7.2). The opener's
-  `offset` is authoritative; the closer carries none. Round-tripping (§7.6)
-  preserves that offset and canonicalises the closer to `地付き終わり`.
-- A **single-line** directive (no `ここから`, no closer) governs only the rest
-  of its line and is a **zero-width marker** node (`indent` / `align-end` /
-  `center` / `line-gothic`), not a wrapping container (§7.4). It does not capture
-  following lines. The centring marker (`ページの左右中央` / `中央揃え`) flags its
-  line as page-centred; `この行はゴシック体` sets its line in gothic (the
-  single-line counterpart of the `ゴシック体` compound clause, a typeface distinct
-  from 太字, #435); the actual
-  styling is a presentation concern (§8). A `大文字` / `中文字` / `小文字` /
-  `特大文字` marker (optionally `、太字`) flags its line with an **absolute font
-  size** (§6.17) — the postfix headline form; the `bold` flag canonicalises to
-  `、太字` (only that spelling is admitted, so the round-trip is exact, mirroring
-  the single `この行はゴシック体` spelling).
-- Breaks persist across a **block** container (not flagged); a break sharing
-  a line with a **single-line** directive drops it (§6.9, §7.4).
-- Reference rendering (§8): block → `<div class="aozora-container
-  aozora-container-<family>">…</div>` (indent adds `aozora-container-indent-N`
-  and `data-amount="N"`; the hanging form adds `aozora-container-wrap-indent`
-  and `data-wrap="M"`; line-width adds `data-width="N"`); single-line → a marker
-  `<span class="aozora-indent aozora-indent-N">` / `<span class="aozora-align-end"
-  data-offset="N">` / `<span class="aozora-center">` /
-  `<span class="aozora-line-futoji">` / `<span class="aozora-line-font-<slug>">`
-  (the absolute-size marker; `、太字` adds `aozora-line-futoji`).
-- A **compound** indent renders to a **single** `<div>` (one `</div>`) carrying
-  **flat** classes: the indent's own classes plus, in the same canonical clause
-  order, each decorative style's standalone container class — `ゴシック体` →
-  `aozora-container-futoji`, `横書き` → `aozora-container-yokogumi`, `罫囲み` →
-  `aozora-container-keigakomi`, `小さい活字` → `aozora-container-font-smaller`
-  (with `data-steps="1"`). `data-amount` is emitted as today; the page-centre
-  flag adds the centre class as for the existing combined form. The
-  **JSON wire is unchanged**: the container-pair `kind` stays `"indent"` and
-  `SCHEMA_VERSION` is unchanged. Like `amount` and `center`, the decorative
-  `styles` are **not** projected as JSON node/pair fields — they ride the HTML
-  classes and the Pandoc key-values (a space-joined `modifiers` kv). Conformance
-  therefore pins the styles via the `serialize` and `html` projections, not via
-  a new `nodes` field.
-- The official guidance is to prefer an annotation over inserted whitespace,
-  so the same visual layout round-trips through the directive, not spaces.
+- A **block** opener/closer pair (§7.1) yields a `container` node (family `indent`, `align-end`, or `line-width`) governing the enclosed lines; containers nest (§7.3).
+  Pairing is by **family**, so a `2字下げ` opener pairs with a plain `字下げ終わり` (§7.2).
+  The hanging-indent opener (`ここからN字下げ、折り返してM字下げ`) is the same `indent` family carrying a `wrap` parameter, so it too closes with the shared `字下げ終わり`.
+  The compound opener `ここからN字下げ` followed by a `、`-separated clause stack is likewise the `indent` family — carrying a `center` flag and a `styles` set drawn from the stack — and **all** compound indents close with the single generic `字下げ終わり` (pairing is by family; the **open** payload is authoritative).
+  The redundant explicit compound closer `字下げ終わり、〈X〉も終わり` folds to the canonical `ここで字下げ終わり`.
+- **Compound clause canonicalisation.** The clause stack is **order-independent** on input.
+  The serializer re-emits the recognised clauses in a fixed **canonical order**: `amount字下げ` → `折り返してM字下げ` → `ページの左右中央に` → `{W字詰め | L行W字組みで}` → `ゴシック体` → `横書き` → `罫囲み` → `小さい活字`.
+  **Canonical spellings** are normalised on serialize: `中央揃え` / `左右中央` → `ページの左右中央に`; `ゴチック` → `ゴシック体`; `横組み` → `横書き`.
+  The line-layout clauses `字詰め` (LineWidth) and `字組み` (Kumi) are **distinct** and are never merged.
+  The top-flush hanging form `ここから天付き、折り返してM字下げ` models as amount `0` plus wrap `M` and canonicalises to `ここから0字下げ、折り返してM字下げ`.
+  These canonical picks are fixed by [ADR-0004](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md) (extending [ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md)).
+- **Decline-whole on any unknown clause (losslessness).** A compound opener governs a container **only when every clause is recognised**.
+  If **any** clause is unrecognised (e.g. `横組み右揃えで`, `数式`, `本文よりひとまわり大きい太ゴシック体`, or an embedded forward reference such as `「」は返り点`), the **whole** `［＃…］` is retained as a generic annotation (§6.14), reports [`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive), and round-trips **byte-exact**.
+  A partially-recognised set never opens a container.
+- The **line-width** opener (`ここからN字詰め`) is the `line-width` family carrying a `width` parameter; it is **block-only** (no single-line form) and closes with `字詰め終わり` (§7.2).
+- The **end-align** block opener (`ここから地付き` / `ここから地からN字上げ`) is the `align-end` family carrying an `offset` parameter, closed by **either** `字上げ終わり` or `地付き終わり` (pairing is by family, §7.2).
+  The opener's `offset` is authoritative; the closer carries none.
+  Round-tripping (§7.6) preserves that offset and canonicalises the closer to `地付き終わり`.
+- A **single-line** directive (no `ここから`, no closer) governs only the rest of its line and is a **zero-width marker** node (`indent` / `align-end` / `center` / `line-gothic`), not a wrapping container (§7.4).
+  It does not capture following lines.
+  The centring marker (`ページの左右中央` / `中央揃え`) flags its line as page-centred; `この行はゴシック体` sets its line in gothic (the single-line counterpart of the `ゴシック体` compound clause, a typeface distinct from 太字, #435); the actual styling is a presentation concern (§8).
+  A `大文字` / `中文字` / `小文字` / `特大文字` marker (optionally `、太字`) flags its line with an **absolute font size** (§6.17) — the postfix headline form; the `bold` flag canonicalises to `、太字` (only that spelling is admitted, so the round-trip is exact, mirroring the single `この行はゴシック体` spelling).
+- Breaks persist across a **block** container (not flagged); a break sharing a line with a **single-line** directive drops it (§6.9, §7.4).
+- Reference rendering (§8): block → `<div class="aozora-container aozora-container-<family>">…</div>` (indent adds `aozora-container-indent-N` and `data-amount="N"`; the hanging form adds `aozora-container-wrap-indent` and `data-wrap="M"`; line-width adds `data-width="N"`); single-line → a marker `<span class="aozora-indent aozora-indent-N">` / `<span class="aozora-align-end" data-offset="N">` / `<span class="aozora-center">` / `<span class="aozora-line-futoji">` / `<span class="aozora-line-font-<slug>">` (the absolute-size marker; `、太字` adds `aozora-line-futoji`).
+- A **compound** indent renders to a **single** `<div>` (one `</div>`) carrying **flat** classes: the indent's own classes plus, in the same canonical clause order, each decorative style's standalone container class — `ゴシック体` → `aozora-container-futoji`, `横書き` → `aozora-container-yokogumi`, `罫囲み` → `aozora-container-keigakomi`, `小さい活字` → `aozora-container-font-smaller` (with `data-steps="1"`).
+  `data-amount` is emitted as today; the page-centre flag adds the centre class as for the existing combined form.
+  The **JSON wire is unchanged**: the container-pair `kind` stays `"indent"` and `SCHEMA_VERSION` is unchanged.
+  Like `amount` and `center`, the decorative `styles` are **not** projected as JSON node/pair fields — they ride the HTML classes and the Pandoc key-values (a space-joined `modifiers` kv).
+  Conformance therefore pins the styles via the `serialize` and `html` projections, not via a new `nodes` field.
+- The official guidance is to prefer an annotation over inserted whitespace, so the same visual layout round-trips through the directive, not spaces.
 
 ## Error conditions
 
