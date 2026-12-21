@@ -25,13 +25,35 @@ An implicit base MUST stop at a change of class or at a preceding notation const
 For both parsing and marker omission, processors MUST count `仝々〆〇ヶ` as kanji.
 The [official ruby rules](https://www.aozora.gr.jp/annotation/etc.html#ruby) and the [input manual](https://www.aozora.gr.jp/aozora-manual/index-input.html#ruby) give the five exceptions.
 The class excludes `ヵ` (U+30F5), which remains katakana.
-The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/%E4%BD%9C%E5%93%81) contains `市ヶ谷《いちがや》` and `二〇歳《はたち》`.
+The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/%E4%BD%9C%E5%93%81) contains the following examples.
 Each reading covers all three characters.
 
+```normative ruby_ichigaya
+市ヶ谷《いちがや》
+```
+
+```normative ruby_ideographic_zero
+二〇歳《はたち》
+```
+
 The boundary examples use the same reading to isolate the effect of the marker.
-In `数ヶ所《かしょ》`, the base is `数ヶ所`.
-In `数｜ヶ所《かしょ》`, the marker excludes `数` and MUST survive serialization (§7.6).
-In `数ヵ所《かしょ》`, only `所` receives the reading.
+The implicit base includes `数`.
+
+```normative ruby_implicit_small_ke
+数ヶ所《かしょ》
+```
+
+The explicit marker excludes `数` and MUST survive serialization (§7.6).
+
+```normative ruby_explicit_small_ke
+数｜ヶ所《かしょ》
+```
+
+After `ヵ`, only `所` receives the reading.
+
+```normative ruby_small_ka_boundary
+数ヵ所《かしょ》
+```
 
 The reading between `《` and `》` MUST NOT contain another ruby.
 

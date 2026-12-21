@@ -17,8 +17,12 @@ Processors SHOULD pin a release or revision and run the suite in continuous inte
 
 Each `vector.json` in `conformance/vectors/` follows `conformance/schema/vector.schema.json`.
 The field `meta.spec_section` names the governing section.
-Each notation family lists the identifiers of its normative examples under “Conformance vectors”.
-The `just validate` command checks the references and section numbers.
+Each notation family lists the identifiers of its vectors under “Conformance vectors”.
+Authors MUST mark each normative input example in §6 with a fenced code block.
+The opening line uses three backticks followed immediately by `normative`, a space, and the vector name.
+The block contains the vector source including the last newline.
+Other snippets illustrate syntax.
+The `just validate` command checks each marked input against its vector and section independently of the catalogue list.
 The runner contract appears in `conformance/RUNNER.md`.
 
 ### Levels
@@ -81,7 +85,7 @@ See `indent_compound_styled`.
 
 ### Forms preserved as generic annotations
 
-For the following forms, processors preserve the complete directive as a generic annotation under §6.14.
+Processors retain unsupported bare bouten and right-side annotation markers as generic annotations under §6.14.
 The survey found no bare ranges for `鎖線`, `破線`, or `黒三角傍点`.
 The forward forms remain normative under [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md).
 
@@ -89,7 +93,8 @@ Ruby already defaults to the right.
 The survey found no `の右に…のルビ` or `の右に…の注記` directives.
 The side annotation `「X」に「Y」の注記` does occur.
 
-The table marker `［＃ここから表］` defines a region.
+Section 6.13 requires table and column openers and closers to form containers.
+Only the deferred subdirectives inside those regions remain generic annotations.
 The model defines no cell or row delimiter, even where editors use `／`.
 The survey found one `段間に罫` and no directives for `上段`, `下段`, or `段組み適用外`.
 The `段組み` region has no defined subdivisions.
