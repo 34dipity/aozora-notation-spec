@@ -47,6 +47,7 @@ gaiji-ref   = REFMARK directive
 ; Explicit base is delimited by ｜; the implicit form takes its base from a
 ; preceding run per §6.1. Reading is the run inside 《 … 》.
 ruby            = [ BAR base ] RUBY-OPEN reading RUBY-CLOSE
+ruby-kanji-exception = %x4EDD / %x3005 / %x3006 / %x3007 / %x30F6
 base            = 1*base-char
 base-char       = %x0-3009 / %x300C-FF5B / %xFF5D-10FFFF
                                             ; excludes 《 》 (U+300A/B) and ｜ (U+FF5C)

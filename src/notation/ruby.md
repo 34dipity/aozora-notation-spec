@@ -8,56 +8,57 @@ It is the most common construct in the corpus.
 ## Notation
 
 ```abnf
-ruby = [ BAR base ] RUBY-OPEN reading RUBY-CLOSE   ; ［｜］ base 《 reading 》
+ruby = [ BAR base ] RUBY-OPEN reading RUBY-CLOSE
+ruby-kanji-exception = %x4EDD / %x3005 / %x3006 / %x3007 / %x30F6
 ```
 
-The reading is written in double angle brackets `《 … 》` immediately after the base.
-The base is identified in one of two ways:
-
-- **Explicit base** — a `｜` (U+FF5C) marks where the base begins; the base is the run from `｜` up to `《`:
-
-  ```text
-  ｜青梅《おうめ》
-  ｜後手々々《ごてごて》
-  ```
-
-- **Implicit base** — with no `｜`, the base is the maximal run of *same-class* characters immediately preceding `《` (see Parameters):
-
-  ```text
-  青空《あおぞら》
-  ```
+The reading follows the base in double angle brackets.
+The fullwidth vertical line `｜` (U+FF5C) marks an explicit base.
 
 ## Parameters
 
-- **base** — the run the reading applies to.
-  - For the **explicit** form, the base is exactly the text between `｜` and `《`.
-  - For the **implicit** form, the base is the maximal preceding run of one character class — a processor **MUST** take a trailing run of kanji (CJK ideographs); it **MAY** extend the implicit base over other single classes (kana, Latin) as the official guide allows, but **MUST** stop at a class boundary or at any preceding notation construct.
-    When the intended base spans classes, the author uses the explicit `｜` form; this is why `｜` exists.
-- **reading** — the furigana text inside `《 … 》`; it is plain text and **MUST NOT** itself contain a ruby (see Error conditions).
+The explicit base starts immediately after `｜` and ends immediately before `《`.
+Without the marker, a processor MUST take the maximal trailing run of kanji in the preceding text.
+It MAY also take a single run of hiragana, katakana or Latin letters.
+An implicit base MUST stop at a change of class or at a preceding notation construct.
+
+For both parsing and marker omission, processors MUST count `仝々〆〇ヶ` as kanji.
+The [official ruby rules](https://www.aozora.gr.jp/annotation/etc.html#ruby) and the [input manual](https://www.aozora.gr.jp/aozora-manual/index-input.html#ruby) give the five exceptions.
+The class excludes `ヵ` (U+30F5), which remains katakana.
+The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/作品) contains `市ヶ谷《いちがや》` and `二〇歳《はたち》`.
+Each reading covers all three characters.
+
+The boundary examples use the same reading to isolate the effect of the marker.
+In `数ヶ所《かしょ》`, the base is `数ヶ所`.
+In `数｜ヶ所《かしょ》`, the marker excludes `数` and MUST survive serialization (§7.6).
+In `数ヵ所《かしょ》`, only `所` receives the reading.
+
+The reading between `《` and `》` MUST NOT contain another ruby.
 
 ## Semantics
 
-- A ruby span yields a `ruby` node whose span covers the whole construct (from `｜` or the implicit base start, through the closing `》`), carrying the base and the reading.
-- Reference rendering (§8) is HTML5 `<ruby>` with `<rp>` fallback parentheses:
+The `ruby` node carries the base and reading.
+Its span begins at the marker or the first implicit base character and includes the closing `》`.
+The reference renderer uses HTML `<ruby>` with `<rp>` fallback parentheses (§8).
 
-  ```html
-  <ruby>青梅<rp>(</rp><rt>おうめ</rt><rp>)</rp></ruby>
-  ```
-
-- Canonical serialization follows [ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md), omitting `｜` when the implicit form preserves the base.
-  Recovery serialization preserves the decoded input, including an explicit `｜` (§7.6).
-- An adjacent **`《《…》》`** **is** two ruby openers — a [nested ruby](../diagnostics.md#nested-ruby) error, not a single construct.
-  The double-angle quotation notation (§6.15) is the distinct `≪…≫`.
+Canonical serialization omits `｜` exactly when the implicit form preserves the base ([ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md)).
+Recovery serialization preserves the decoded input, including an explicit `｜` (§7.6).
 
 ## Error conditions
 
-- **Empty reading with explicit base** — `｜青梅《》` raises [`empty-ruby-reading`](../diagnostics.md#empty-ruby-reading) (error) and degrades to plain text.
-  A bare `《》` with no `｜` is literal text and is **not** flagged.
-- **Nested ruby** — a reading body that opens another ruby (`｜漢《か《ん》じ》`) raises [`nested-ruby`](../diagnostics.md#nested-ruby) (error); the outer ruby is parsed best-effort and the label points at the inner `《`.
-  Default serialization preserves the entire decoded input (§7.6).
-- **Unclosed `《`** — a reading with no closing `》` raises [`unclosed-bracket`](../diagnostics.md#unclosed-bracket); the region degrades to plain text.
+An empty reading after an explicit base raises [`empty-ruby-reading`](../diagnostics.md#empty-ruby-reading) and leaves plain text.
+A bare `《》` is literal text and raises no error.
+
+An opening `《` within a reading raises [`nested-ruby`](../diagnostics.md#nested-ruby) at the inner opener.
+The processor recovers the outer ruby where possible.
+Adjacent `《《` also opens two readings.
+Double-angle quotations use `≪…≫` (§6.15).
+
+A missing `》` raises [`unclosed-bracket`](../diagnostics.md#unclosed-bracket) and leaves plain text.
 
 ## Conformance vectors
 
-`ruby_explicit`, `ruby_implicit`, `empty-ruby-reading`, `nested-ruby`,
-`mixed_ruby_bouten` (under `conformance/vectors/`).
+The corpus cases are `ruby_ichigaya` and `ruby_ideographic_zero`.
+The boundary cases are `ruby_implicit_small_ke`, `ruby_explicit_small_ke` and `ruby_small_ka_boundary`.
+See also `ruby_explicit`, `ruby_implicit` and `mixed_ruby_bouten`.
+The recovery cases include `empty_ruby_reading`, `nested_ruby` and `unclosed_bracket`.
