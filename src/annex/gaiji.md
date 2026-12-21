@@ -1,6 +1,6 @@
 # Annex B. Gaiji resolution
 
-This annex defines how a `※［＃…］` gaiji reference (§6.4) resolves to a character.
+This annex defines how a `※［＃…］` gaiji reference (§6.4) resolves to one or more characters.
 The resolution order and recognized forms are **normative**.
 The underlying JIS X 0213 and description tables are versioned data (§11.5).
 
@@ -26,8 +26,10 @@ A processor tries each form in order and stops at the first match.
 
 1. An explicit `U+XXXX` in the body resolves only if it names a Unicode scalar (`char::from_u32` semantics).
 2. A JIS X 0213 **men-ku-ten** (`第N水準P-R-C`, `面区点番号P-R-C`, or `P-R-C`) resolves to the scalar or combining sequence for that cell.
-3. A **description** that names a known glyph resolves through the description table (外字注記辞書).
-4. A **single-character description** resolves to that character.
+3. A **Roman numeral description** (`ローマ数字N` or `ローマ数字N小文字`) resolves by composition under §6.4.
+   For example, `ローマ数字17` yields `ⅩⅤⅠⅠ` without a table lookup.
+4. A **description** that names a known glyph resolves through the description table (外字注記辞書).
+5. A **single-character description** resolves to that character.
 
 If none resolves, the processor reports [`unresolved-gaiji`](../diagnostics.md#unresolved-gaiji) (warning) and the reference falls back to its description text (§6.4, §8).
 
@@ -40,7 +42,7 @@ If none resolves, the processor reports [`unresolved-gaiji`](../diagnostics.md#u
 
 ## B.4 Round-trip
 
-Resolution determines the character for rendering and the ruby base rule in §6.1.
+Resolution determines the text for rendering and the ruby base rule in §6.1.
 Canonical serialization preserves the reference and any address prefix and quotes the description (§6.4).
 Recovery serialization preserves the decoded input (§7.6).
 

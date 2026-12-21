@@ -47,9 +47,9 @@ The reference-mark form remains canonical in `external_character.html`.
 ## Semantics
 
 - The `gaiji` node spans the whole `※［＃…］` reference.
-  [Annex B](../annex/gaiji.md) requires resolution in order of explicit Unicode value, men-ku-ten, named description (including composed `ローマ数字N` numerals), then single-character description.
-- On success the node carries the resolved scalar or combining sequence.
-  The reference renderer (§8) emits the character with optional styling.
+  [Annex B](../annex/gaiji.md) requires resolution in order of explicit Unicode value, men-ku-ten, Roman numeral composition, named description, then single-character description.
+- On success the node carries the resolved character or character sequence, including combining sequences and composed numerals such as `ⅩⅤⅠⅠ`.
+  The reference renderer (§8) emits the full result with optional styling.
   The [ruby base rule](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/ruby-over-accent-spans-and-iteration-marks.md) applies to a gaiji resolving to `U+303B` (§6.1).
 - Canonical serialization quotes the description and retains the address, including any prefix and page-line locator.
   The serializer keeps the gaiji reference even after resolution.
