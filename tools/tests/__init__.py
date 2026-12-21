@@ -67,6 +67,29 @@ class _Vectors(unittest.TestCase):
             if bool(expected["diagnostics"]) != (source != canonical):
                 self.fail(f"Unexpected accent diagnostic: {form}")
 
+    def test_iteration_gaiji_obeys_the_ruby_marker(self) -> None:
+        for form, start, end in [
+            ("prefixed", 0, 69),
+            ("prefixed_explicit", 3, 72),
+            ("short", 0, 54),
+            ("short_explicit", 3, 57),
+        ]:
+            path = suite.VECTORS / f"ruby_iteration_{form}" / "vector.json"
+            if not path.is_file():
+                self.fail(f"Missing iteration mark example: {form}")
+            case = json.loads(path.read_text(encoding="utf-8"))
+            expected = case["expected"]
+            span = {"start": start, "end": end}
+            if expected["nodes"] != [{"kind": "ruby", "span": span}]:
+                self.fail(f"Incorrect iteration mark scope: {form}")
+            lead = "<p>益<ruby>" if start else "<p><ruby>益"
+            html = expected["html"]
+            if not html.startswith(lead) or "U+303B" not in html:
+                self.fail(f"Incorrect rendered iteration mark: {form}")
+            saved = case["source"].replace("二の字点", "「二の字点」")
+            if expected["serialize"] != saved:
+                self.fail(f"Lost marker or address: {form}")
+
     def test_same_line_gaiji_ranges_project_one_nonoverlapping_node(self) -> None:
         cases = {
             "gaiji": ["combineUpright"],
