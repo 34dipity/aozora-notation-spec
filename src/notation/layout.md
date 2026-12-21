@@ -2,20 +2,10 @@
 
 ## Synopsis
 
-Layout directives control horizontal placement of lines: **indentation**
-(字下げ), **end-alignment** (地付き / 地上げ, i.e. flush to the foot of the
-vertical line), line length (字詰め), centring (中央揃え), and margined
-right-alignment (地寄せ). Each has a **block** form (a paired container
-governing many lines) and, for indent, end-align, and centring, a
-**single-line** form; line length (字詰め) has a block form only. This section
-pins indentation (including the hanging-indent 折り返し字下げ form),
-end-alignment, line length, the **single-line** centring marker
-(`ページの左右中央` / `中央揃え`), and the **compound indent** opener — an
-indent whose `ここからN字下げ` carries a trailing, `、`-separated stack of
-clauses (page-centre, line layout, and the decorative styles ゴシック体 /
-横書き / 罫囲み / 小さい活字). The block centring form (which has no closer in
-practice) and margined right-alignment (地寄せ) remain deferred (§10.5); they
-are catalogued in [Annex C.2](../annex/slugs.md).
+Layout directives control horizontal placement of lines: **indentation** (字下げ), **end-alignment** (地付き / 地上げ, i.e. flush to the foot of the vertical line), line length (字詰め), centring (中央揃え), and margined right-alignment (地寄せ).
+Each has a **block** form (a paired container governing many lines) and, for indent, end-align, and centring, a **single-line** form; line length (字詰め) has a block form only.
+This section pins indentation (including the hanging-indent 折り返し字下げ form), end-alignment, line length, the **single-line** centring marker (`ページの左右中央` / `中央揃え`), and the **compound indent** opener — an indent whose `ここからN字下げ` carries a trailing, `、`-separated stack of clauses (page-centre, line layout, and the decorative styles ゴシック体 / 横書き / 罫囲み / 小さい活字).
+The block centring form (which has no closer in practice) and margined right-alignment (地寄せ) remain deferred (§10.5); they are catalogued in [Annex C.2](../annex/slugs.md).
 
 ## Notation
 
@@ -86,21 +76,14 @@ abs-size-keyword  = %s"特大文字" / %s"大文字" / %s"中文字" / %s"小文
 ## Parameters
 
 - **amount** — for indent, the number of full-width characters to indent.
-- **wrap** — for the hanging-indent form (折り返し字下げ), the indent applied
-  to wrapped continuation lines after the first; absent for a plain indent.
-- **center** — `true` for a compound indent carrying a page-centre clause
-  (`ページの左右中央` / `左右中央` / `中央揃え`); the indented block is also
-  page-centred. `false` otherwise.
-- **offset** — for end-align, the distance from the foot: `0` (地付き) or `N`
-  (地からN字上げ).
-- **width** — for line-width (字詰め), the number of full-width characters per
-  line the enclosed run is set to.
-- **styles** — for a compound indent, the **co-applied decoration set** carried
-  by the opener's clause stack: any of `gothic` (ゴシック体), `horizontal`
-  (横書き / 横組み), `framed` (罫囲み), and `font` (小さい活字, a one-stage-smaller
-  font). The set is **order-independent** on input and **open-ended**: a future
-  decorative modifier is one new clause without changing the model (it rides the
-  same projections, below). Empty for a plain or center-only indent.
+- **wrap** — for the hanging-indent form (折り返し字下げ), the indent applied to wrapped continuation lines after the first; absent for a plain indent.
+- **center** — `true` for a compound indent carrying a page-centre clause (`ページの左右中央` / `左右中央` / `中央揃え`); the indented block is also page-centred.
+  `false` otherwise.
+- **offset** — for end-align, the distance from the foot: `0` (地付き) or `N` (地からN字上げ).
+- **width** — for line-width (字詰め), the number of full-width characters per line the enclosed run is set to.
+- **styles** — for a compound indent, the **co-applied decoration set** carried by the opener's clause stack: any of `gothic` (ゴシック体), `horizontal` (横書き / 横組み), `framed` (罫囲み), and `font` (小さい活字, a one-stage-smaller font).
+  The set is **order-independent** on input and **open-ended**: a future decorative modifier is one new clause without changing the model (it rides the same projections, below).
+  Empty for a plain or center-only indent.
 
 ## Semantics
 
@@ -185,40 +168,18 @@ abs-size-keyword  = %s"特大文字" / %s"大文字" / %s"中文字" / %s"小文
 
 ## Error conditions
 
-- [`mismatched-container-close`](../diagnostics.md#mismatched-container-close)
-  — a closer of a different family than its opener (e.g. indent opened,
-  end-align closed).
-- [`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive)
-  — a `ここから…` opener naming no known container kind, **or** a compound
-  opener carrying **any** unrecognised clause (the decline-whole rule, above):
-  the whole `［＃…］` is kept as a generic annotation (§6.14) and round-trips
-  byte-exact, opening no container.
-- [`break-in-single-line-container`](../diagnostics.md#break-in-single-line-container)
-  — a break sharing a single-line directive's line (§7.4).
+- [`mismatched-container-close`](../diagnostics.md#mismatched-container-close) — a closer of a different family than its opener (e.g. indent opened, end-align closed).
+- [`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive) — a `ここから…` opener naming no known container kind, **or** a compound opener carrying **any** unrecognised clause (the decline-whole rule, above): the whole `［＃…］` is kept as a generic annotation (§6.14) and round-trips byte-exact, opening no container.
+- [`break-in-single-line-container`](../diagnostics.md#break-in-single-line-container) — a break sharing a single-line directive's line (§7.4).
 
 ## Further layout directives
 
-This revision pins normative semantics for 字下げ (including the 折り返し字下げ
-hanging form and the top-flush 天付き form), 地付き / 地上げ, 字詰め
-(`ここからN字詰め`), the single-line centring marker
-(`ページの左右中央` / `中央揃え`), and the **compound indent** opener whose
-`ここからN字下げ` carries a `、`-separated clause stack — a page-centre clause,
-a line-layout clause (`字詰め` / `字組み`), and the decorative styles ゴシック体,
-横書き (= 横組み), 罫囲み, and 小さい活字 (canonical order, spellings, and the
-decline-whole-on-unknown rule are fixed in
-[ADR-0004](../../docs/adr/0004-compound-indent-and-rare-bouten.md)).
+This revision pins normative semantics for 字下げ (including the 折り返し字下げ hanging form and the top-flush 天付き form), 地付き / 地上げ, 字詰め (`ここからN字詰め`), the single-line centring marker (`ページの左右中央` / `中央揃え`), and the **compound indent** opener whose `ここからN字下げ` carries a `、`-separated clause stack — a page-centre clause, a line-layout clause (`字詰め` / `字組み`), and the decorative styles ゴシック体, 横書き (= 横組み), 罫囲み, and 小さい活字 (canonical order, spellings, and the decline-whole-on-unknown rule are fixed in [ADR-0004](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md)).
 
-Deferred to a later revision (§10.5): the **block** centring form
-(`ここから中央揃え` / `ここからページの左右中央`, which has no closer in the
-corpus and so does not fit the paired-container model — page-centring **within**
-an indent is supported, above), and margined right-alignment (地寄せ). Also
-deferred (and declining losslessly) are **embedded-directive** compounds, in
-which a clause is itself another notation construct rather than a layout
-modifier (e.g. `ここから2字下げ、「」は返り点`, `ここから字下げ、ここから数式`).
-Their notation is catalogued in [Annex C.2](../annex/slugs.md). A processor
-encountering an unrecognised `ここから…` opener — or a compound opener with any
-unrecognised clause — retains it as a generic annotation (§6.14) and reports
-[`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive).
+Deferred to a later revision (§10.5): the **block** centring form (`ここから中央揃え` / `ここからページの左右中央`, which has no closer in the corpus and so does not fit the paired-container model — page-centring **within** an indent is supported, above), and margined right-alignment (地寄せ).
+Also deferred (and declining losslessly) are **embedded-directive** compounds, in which a clause is itself another notation construct rather than a layout modifier (e.g. `ここから2字下げ、「」は返り点`, `ここから字下げ、ここから数式`).
+Their notation is catalogued in [Annex C.2](../annex/slugs.md).
+A processor encountering an unrecognised `ここから…` opener — or a compound opener with any unrecognised clause — retains it as a generic annotation (§6.14) and reports [`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive).
 
 ## Conformance vectors
 
