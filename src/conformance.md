@@ -43,61 +43,42 @@ It SHOULD justify divergences for `should` and `may` cases.
 
 ## 10.5 Coverage and growth
 
-The §6 catalogue covers the core notation families. The boundary below is
-grounded in a **full sweep** of every work in
-[`P4suta/aozorabunko_text`](https://github.com/P4suta/aozorabunko_text)
-(17,889 files, re-measured 2026-06-25) — parsed and bucketed by the reference
-implementation, not estimated. Counts are occurrences across that sweep. An
-earlier draft of this section misreported several of them (noted inline); they
-are corrected here from the measured data. The most recent #78 burn-down
-promoted the compound-indent modifier set (§6.6) and the structural-marker
-leaves (§6.19), dropping the residual Unknown (generic-annotation) total from
-3418 to **2848**.
+The [corpus](https://github.com/P4suta/aozorabunko_text) survey on 2026-06-25 covered 17,889 files.
+The counts below refer to occurrences in that survey.
+The reference implementation classified 2,848 annotations as unknown after issue #78, down from 3,418.
 
-### Recognised, pending full §6 promotion
+### Recognized forms awaiting full coverage
 
-These corpus-attested forms are **recognised** by the reference implementation
-(typed distinctly, not the generic-annotation fallback). They are listed here
-because their full normative §6 text and vectors are still being written; until
-then a conforming processor MAY treat them as generic annotations (§6.14), but
-the recommended behaviour is the typed form below.
+Processors MAY retain the following forms as generic annotations under §6.14 until the catalogue defines their full semantics.
+The reference implementation recognizes them separately.
 
-- **File-header 凡例 symbols** — the de-facto-standard legend that prefixes
-  nearly every work: `［＃］` (入力者注, ~14k occurrences), `［＃…］` (返り点),
-  `［＃（…）］` (訓点送り仮名). Empty / placeholder directives — not unrecognised
-  notation. Typed distinctly so they leave the generic-annotation bucket.
-- **Bare-range forms** of families whose `ここから…/ここで…終わり` block form is
-  already in §6: `［＃{N}段階…文字］…［＃…文字終わり］` (font-size, ~15k),
-  `［＃横組み］…終わり` (~3k), `［＃行右/左小書き］…終わり` (~8k),
-  `［＃キャプション］…終わり` (~2.5k).
-- **Block `罫囲み` / `割り注`** (the `ここから…` region forms; the bare
-  `［＃罫囲み］`/`［＃割り注］` remain inline), **`天から{N}字下げ`** (top-origin
-  indent), and the bare **`改行天付き、折り返して{N}字下げ`** hanging indent.
-- **Range bouten** `「X」～「Y」に<kind>` (also `〜`) — marks the whole preceding
-  run from X to Y.
-- **Input-editor notes**: `「X」はママ` (*sic*), `「X」は底本では「Y」` (source
-  divergence), `「X」に「Y」の注記` (side annotation — see the correction below),
-  numbered illustrations `［＃挿絵{N}（…）入る］`, and caption-before figures
-  `「caption」のキャプション付きの(図|挿絵|写真)（file）入る`.
+File legends use `［＃］` for editor notes, `［＃…］` for return marks, and `［＃（…）］` for reading aids.
+The survey found about 14,000 instances of the first form.
 
-### Promoted in the #78 burn-down
+Bare ranges include font sizes such as `［＃{N}段階…文字］…［＃…文字終わり］` and horizontal text such as `［＃横組み］…終わり`.
+The survey found about 15,000 font ranges and 3,000 horizontal ranges.
+It also found about 8,000 `［＃行右/左小書き］…終わり` ranges and 2,500 `［＃キャプション］…終わり` ranges.
 
-Two families that this section previously listed as outside the model are now
-**normative**, each with a `must` vector:
+Block forms of `罫囲み` and `割り注` begin with `ここから`.
+Their bare forms remain inline.
+Other layout forms include `天から{N}字下げ` and `改行天付き、折り返して{N}字下げ`.
+Range bouten marks the run from X to Y with `「X」～「Y」に<kind>` or the variant separator `〜`.
 
-- **Structural-marker leaves (§6.19)** — `［＃本文終わり］` (body end, 242
-  occurrences, the #1 unrecognised body before this change) is a block leaf;
-  `［＃改行］` (forced break, 165) is an inline leaf. See `body_end` and
-  `forced_break`.
-- **Compound-indent modifier set (§6.6)** — the decorative clauses an indent
-  opener may stack after `ここからN字下げ、` (`ゴシック体`, `横書き`/`横組み`,
-  `罫囲み`, `小さい活字`), order-independent on input and re-emitted in a fixed
-  canonical order, are now §6.6-normative (no longer deferred). Page-centring
-  **within** an indent (`ページの左右中央に`) is part of the same compound form
-  and is likewise supported. See `indent_compound_styled`. The canonical order,
-  spellings, and the modifier set are fixed by
-  [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md) (extending
-  [ADR-0003](../docs/adr/0003-canonical-serialization-forms.md)).
+Editor notes include `「X」はママ`, `「X」は底本では「Y」`, and `「X」に「Y」の注記`.
+Numbered illustrations use `［＃挿絵{N}（…）入る］`.
+A caption can precede a figure in `「caption」のキャプション付きの(図|挿絵|写真)（file）入る`.
+
+### Normative examples from issue #78
+
+Section 6.19 defines `［＃本文終わり］` as a block leaf and `［＃改行］` as an inline leaf.
+The survey found 242 and 165 occurrences respectively.
+The corresponding vectors are `body_end` and `forced_break`.
+
+Section 6.6 accepts modifiers after `ここからN字下げ、` in any order.
+They include `ゴシック体`, `横書き` or `横組み`, `罫囲み`, and `小さい活字`.
+The same form supports centering within an indent with `ページの左右中央に`.
+[ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md) extends [ADR-0003](../docs/adr/0003-canonical-serialization-forms.md) with the canonical spellings and order.
+See `indent_compound_styled`.
 
 ### Closed as a boundary (kept lossless-generic)
 
