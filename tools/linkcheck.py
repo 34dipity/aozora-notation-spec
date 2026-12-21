@@ -1,15 +1,17 @@
-#!/usr/bin/env python3
+# Copyright (c) 2026 aozora-notation-spec contributors
 """Offline cross-reference check for the mdBook sources.
 
 - Every `](path)` in `src/SUMMARY.md` points to a file that exists.
-- Every relative Markdown link in `src/**.md` resolves to an existing file.
+- Every relative Markdown link in `src/**.md` stays under `src/` and resolves.
 - Every in-book anchor (`file.md#anchor` or bare `#anchor`) resolves to a
   heading in the target file (GitHub/mdBook-style slug).
 
 External links (`http(s)://`, `mailto:`) are not fetched (offline). Exit
 non-zero on any dangling internal reference.
 """
+
 from __future__ import annotations
+
 import re
 import sys
 import unicodedata
@@ -38,6 +40,7 @@ def slugify(text: str) -> str:
 
 
 def headings(path: Path) -> set[str]:
+    """Collect heading identifiers, including repeated headings."""
     slugs: set[str] = set()
     if not path.exists():
         return slugs
@@ -53,42 +56,41 @@ def headings(path: Path) -> set[str]:
     return slugs
 
 
+def _problem(md: Path, target: str) -> str | None:
+    if target.startswith(("http://", "https://", "mailto:")):
+        return None
+    path, _, anchor = target.partition("#")
+    dest = (md.parent / path).resolve() if path else md
+    if not dest.is_relative_to(SRC.resolve()):
+        return f"outside the published book {path}"
+    if not dest.exists():
+        return f"missing file {path}"
+    if anchor and dest.suffix == ".md" and anchor not in headings(dest):
+        return f"dead anchor #{anchor} in {dest.name}"
+    return None
+
+
 def main() -> int:
+    """Check local links and return a nonzero exit code on errors."""
     problems: list[str] = []
     md_files = sorted(SRC.rglob("*.md"))
     if not md_files:
-        print("no markdown under src/", file=sys.stderr)
+        sys.stderr.write("no markdown under src/\n")
         return 1
 
     for md in md_files:
-        for raw in LINK_RE.findall(md.read_text(encoding="utf-8")):
-            target = raw.strip()
-            if target.startswith(("http://", "https://", "mailto:")):
-                continue
-            anchor = None
-            if "#" in target:
-                path_part, anchor = target.split("#", 1)
-            else:
-                path_part = target
-            if path_part == "":
-                dest = md  # same-file anchor
-            else:
-                dest = (md.parent / path_part).resolve()
-                if not dest.exists():
-                    problems.append(f"{md.relative_to(REPO)} -> missing file {path_part}")
-                    continue
-            if anchor:
-                if dest.suffix == ".md" and anchor not in headings(dest):
-                    problems.append(
-                        f"{md.relative_to(REPO)} -> dead anchor #{anchor} in {dest.name}"
-                    )
+        problems.extend(
+            f"{md.relative_to(REPO)} -> {problem}"
+            for raw in LINK_RE.findall(md.read_text(encoding="utf-8"))
+            if (problem := _problem(md, raw.strip()))
+        )
 
     if problems:
-        for p in problems:
-            print(f"FAIL link: {p}", file=sys.stderr)
-        print(f"\n{len(problems)} dangling reference(s)", file=sys.stderr)
+        for problem in problems:
+            sys.stderr.write(f"FAIL link: {problem}\n")
+        sys.stderr.write(f"\n{len(problems)} dangling reference(s)\n")
         return 1
-    print(f"ok: cross-references resolve ({len(md_files)} files)")
+    sys.stdout.write(f"ok: cross-references resolve ({len(md_files)} files)\n")
     return 0
 
 

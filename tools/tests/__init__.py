@@ -1,11 +1,40 @@
 # Copyright (c) 2026 aozora-notation-spec contributors
 """Check source projections against the normative examples."""
 
+import io
 import json
 import re
 import unittest
+from contextlib import redirect_stderr
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
+from tools import linkcheck
 from tools import validate_vectors as suite
+
+
+class _Links(unittest.TestCase):
+    """Check links under the source directory that mdBook publishes."""
+
+    def test_relative_links_cannot_leave_the_book(self) -> None:
+        with TemporaryDirectory() as directory:
+            repo = Path(directory)
+            source = repo / "src"
+            source.mkdir()
+            (repo / "decision.md").touch()
+            (source / "chapter.md").write_text(
+                "[Decision](../decision.md)",
+                encoding="utf-8",
+            )
+            errors = io.StringIO()
+            with (
+                patch.object(linkcheck, "REPO", repo),
+                patch.object(linkcheck, "SRC", source),
+                redirect_stderr(errors),
+            ):
+                if linkcheck.main() != 1 or "../decision.md" not in errors.getvalue():
+                    self.fail("Accepted a relative link to an unpublished file")
 
 
 class _Vectors(unittest.TestCase):
