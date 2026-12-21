@@ -2,6 +2,7 @@
 """Check source projections against the normative examples."""
 
 import json
+import re
 import unittest
 
 from tools import validate_vectors as suite
@@ -64,3 +65,48 @@ class _Vectors(unittest.TestCase):
                 self.fail("The inner gaiji delimiter pair must remain visible")
             if form != "gaiji" and expected["serialize"] != vector["source"]:
                 self.fail(f"Lossy recovery for {form}")
+
+    def test_schema_rejects_missing_projections_and_section(self) -> None:
+        schema = json.loads(suite.SCHEMA.read_text(encoding="utf-8"))
+        validator = suite.jsonschema.Draft202012Validator(schema)
+        path = suite.VECTORS / "plain_text" / "vector.json"
+        case = json.loads(path.read_text(encoding="utf-8"))
+        validator.validate(case)
+        for key in ("nodes", "pairs", "diagnostics", "serialize", "html"):
+            expected = case["expected"].copy()
+            del expected[key]
+            if validator.is_valid({**case, "expected": expected}):
+                self.fail(f"Accepted missing expected.{key}")
+        del case["meta"]["spec_section"]
+        if validator.is_valid(case):
+            self.fail("Accepted missing spec_section")
+        case["meta"].update(level="may", spec_section="6")
+        if validator.is_valid({**case, "expected": {}}):
+            self.fail("Accepted an empty projection set")
+
+    def test_normative_examples_have_vectors_and_sections(self) -> None:
+        source = suite.REPO / "src"
+        paths = list(source.rglob("*.md"))
+        sections = set()
+        cases = {
+            path.parent.name: json.loads(path.read_text(encoding="utf-8"))["meta"][
+                "spec_section"
+            ]
+            for path in suite.VECTORS.glob("*/vector.json")
+        }
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            sections.update(re.findall(r"^#+ (\d+(?:\.\d+)*)\.? ", text, re.MULTILINE))
+            heading = re.match(r"# (6\.\d+) ", text)
+            if heading:
+                examples = text.partition("## Conformance vectors")[2]
+                names = {
+                    name.replace("-", "_")
+                    for name in re.findall(r"`([a-z][a-z0-9_-]*)`", examples)
+                }
+                if not names or not names.issubset(cases):
+                    self.fail(f"{path}: missing vectors {names - cases.keys()}")
+                if heading[1] not in {cases[name] for name in names}:
+                    self.fail(f"No example tests section {heading[1]}")
+        if not cases or not sections or set(cases.values()) - sections:
+            self.fail(f"Unmapped sections: {set(cases.values()) - sections}")
