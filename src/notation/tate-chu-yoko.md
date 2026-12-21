@@ -23,7 +23,9 @@ tcy-close = LBRACK HASH %x7E26.4E2D.6A2A.7D42.308F.308A RBRACK
 
 The forward reference quotes a target in preceding text under §7.5.
 The paired form encloses the target between two markers on the same line.
-The target MUST include a `gaiji-ref` as defined in §5.4.
+The target MUST include a `gaiji-ref` (§5.4) as a direct child of the range.
+A gaiji nested inside another construct does not satisfy the requirement.
+The range MUST stay within a single block (§7.3).
 The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2) also contains pairs around fractions and subscripts.
 The [pairing decision](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/paired-tate-chu-yoko-with-gaiji.md) limits recognition to ranges with gaiji.
 
@@ -41,13 +43,13 @@ The forward form preserves the reference and its target.
 ## Error conditions
 
 A missing forward target raises [`tcy-target-not-found`](../diagnostics.md#tcy-target-not-found) and leaves a generic annotation.
-If a marker lacks a matching partner on the same line or the target lacks a gaiji, processors MUST preserve the markers as generic annotations under §6.14.
+If a marker lacks a matching partner on the same line, the range crosses a block boundary, or the target lacks a direct gaiji, processors MUST preserve the markers as generic annotations under §6.14.
 Process the intervening content normally.
 
 Read the markers from left to right on each line.
 Only the most recent opener since the previous closer can pair with the next closer.
 An intervening opener replaces the pending opener and leaves the earlier marker as a generic annotation.
-Each closer clears the pending opener, even when the enclosed text lacks a gaiji.
+Each closer or block boundary clears the pending opener, even when the enclosed text lacks a direct gaiji.
 
 ```normative tate_chu_yoko_repeated_opener
 ［＃縦中横］［＃縦中横］※［＃「ローマ数字1」、1-13-21］［＃縦中横終わり］

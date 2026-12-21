@@ -19,7 +19,8 @@ For example, [an essay on science](https://github.com/P4suta/aozorabunko_text/bl
 
 ## Decision
 
-Pair each closer with the nearest pending opener on its line only for gaiji content.
+Pair each closer with the nearest pending opener within the same line and block.
+Require a direct gaiji to preserve nested constructs.
 Apply the usual canonical rules inside the range.
 Keep unpaired markers as generic directives.
 
