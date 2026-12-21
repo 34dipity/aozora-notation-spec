@@ -45,6 +45,28 @@ class _Vectors(unittest.TestCase):
         if cases:
             self.fail(f"Missing ruby examples: {list(cases)}")
 
+    def test_accented_ruby_survives_composition(self) -> None:
+        left = "\N{LEFT TORTOISE SHELL BRACKET}"
+        right = "\N{RIGHT TORTOISE SHELL BRACKET}"
+        canonical = f"{left}Étude{right}《エチュード》\n"
+        for form, source in [
+            ("digraph", f"{left}E'tude{right}《エチュード》\n"),
+            ("composed", canonical),
+        ]:
+            path = suite.VECTORS / f"ruby_accent_{form}" / "vector.json"
+            if not path.is_file():
+                self.fail(f"Missing accented ruby example: {form}")
+            case = json.loads(path.read_text(encoding="utf-8"))
+            expected = case["expected"]
+            if case["source"] != source or expected["serialize"] != canonical:
+                self.fail(f"Incorrect accent normalization: {form}")
+            if expected["nodes"] != [{"kind": "ruby", "span": {"start": 0, "end": 33}}]:
+                self.fail(f"Incomplete ruby span: {form}")
+            if "<ruby>Étude<rp>" not in expected["html"]:
+                self.fail(f"Incorrect rendered base: {form}")
+            if bool(expected["diagnostics"]) != (source != canonical):
+                self.fail(f"Unexpected accent diagnostic: {form}")
+
     def test_same_line_gaiji_ranges_project_one_nonoverlapping_node(self) -> None:
         cases = {
             "gaiji": ["combineUpright"],
