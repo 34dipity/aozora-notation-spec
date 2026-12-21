@@ -19,13 +19,13 @@ The fullwidth vertical line `｜` (U+FF5C) marks an explicit base.
 
 The explicit base starts immediately after `｜` and ends immediately before `《`.
 Without the marker, a processor MUST take the maximal trailing run of kanji in the preceding text.
-It MAY also take a single run of hiragana, katakana or Latin letters.
+It MAY also take a single run of hiragana, katakana, or Latin letters.
 An implicit base MUST stop at a change of class or at a preceding notation construct.
 
 For both parsing and marker omission, processors MUST count `仝々〆〇ヶ` as kanji.
 The [official ruby rules](https://www.aozora.gr.jp/annotation/etc.html#ruby) and the [input manual](https://www.aozora.gr.jp/aozora-manual/index-input.html#ruby) give the five exceptions.
 The class excludes `ヵ` (U+30F5), which remains katakana.
-The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/作品) contains `市ヶ谷《いちがや》` and `二〇歳《はたち》`.
+The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/%E4%BD%9C%E5%93%81) contains `市ヶ谷《いちがや》` and `二〇歳《はたち》`.
 Each reading covers all three characters.
 
 The boundary examples use the same reading to isolate the effect of the marker.

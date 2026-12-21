@@ -23,11 +23,10 @@ The runner contract appears in `conformance/RUNNER.md`.
 
 ### Levels
 
-| Level | Obligation |
-|---|---|
-| **must** | Every comparable normative projection MUST match exactly. |
-| **should** | Projections SHOULD match; a documented mismatch is a warning, not non-conformance. |
-| **may** | Informational; divergence is permitted. |
+At level `must`, every comparable normative projection MUST match exactly.
+At level `should`, projections SHOULD match.
+Report and justify any mismatch as a warning.
+Level `may` permits divergence.
 
 The suite provides all five projections for every `must` vector.
 Runners MUST compare `nodes`, `pairs`, and `diagnostics` for every `must` vector, including empty arrays.
@@ -80,58 +79,40 @@ The same form supports centering within an indent with `ページの左右中央
 [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md) extends [ADR-0003](../docs/adr/0003-canonical-serialization-forms.md) with the canonical spellings and order.
 See `indent_compound_styled`.
 
-### Closed as a boundary (kept lossless-generic)
+### Forms preserved as generic annotations
 
-These forms were reviewed in the #78 burn-down and **closed** for want of corpus
-demand: a conforming processor retains the whole `［＃…］` as a generic annotation
-(§6.14), round-tripping byte-exact. The measured occurrence is recorded so the
-boundary is auditable.
+For the following forms, processors preserve the complete directive as a generic annotation under §6.14.
+The survey found no bare ranges for `鎖線`, `破線`, or `黒三角傍点`.
+The forward forms remain normative under [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md).
 
-- **Rare bouten in bare-range form** — `［＃鎖線］…［＃鎖線終わり］` and the
-  破線 / 黒三角傍点 variants: **0 occurrences**. The forward-reference form
-  (`「X」に鎖線の傍点` etc.) stays normative; the bare-range deferral is recorded
-  in [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md).
-- **Right-side ruby / annotation** — the right side is already the default
-  `｜《》` ruby, so an explicit `の右に…のルビ` bracket is redundant. The
-  `の右に…のルビ` and `の右に…の注記` forms have **0 occurrences** (an earlier
-  "≈8" was wrong); the attested side-annotation form `「X」に「Y」の注記` is
-  recognised (above).
-- **Table cell / row structure** — `［＃ここから表］` marks a *region*; there is
-  no sanctioned cell or row delimiter (the full-width `／` is an editor
-  convention). `段間に罫` appears just **once** across the sweep and `上段`/`下段`
-  never appear as directives (**0**) — far too sparse to pin a sub-region model.
-- **Column sub-regions** — `上段`/`下段`/`段組み適用外` as in-region directives:
-  **0 occurrences**. The `段組み` region itself is recognised; it carries no
-  sanctioned sub-region split.
+Ruby already defaults to the right.
+The survey found no `の右に…のルビ` or `の右に…の注記` directives.
+The side annotation `「X」に「Y」の注記` does occur.
+
+The table marker `［＃ここから表］` defines a region.
+The model defines no cell or row delimiter, even where editors use `／`.
+The survey found one `段間に罫` and no directives for `上段`, `下段`, or `段組み適用外`.
+The `段組み` region has no defined subdivisions.
 
 ### Still deferred
 
-- **Block centring with no closer** — `ここから中央揃え` (**0**) and the attested
-  `ここからページの左右中央` (**11**) appear in the corpus **without a matching
-  closer**, so they do not fit the paired-container model and remain generic
-  annotations. (Page-centring *within* an indent **is** supported — §6.6, above.)
-- **地寄せ** (margined right-align) and **embedded-directive compounds** —
-  `［＃ここからN字下げ、「」は返り点］`, `［＃ここから字下げ、ここから数式］` and the
-  like: any unrecognised clause triggers the **decline-whole** rule, so the whole
-  directive is retained losslessly and reports
-  [`unrecognised-container-directive`](diagnostics.md#unrecognised-container-directive).
-- **Left-ruby block form** (`［＃左にルビ付き］…［＃左に「X」のルビ付き終わり］`) —
-  the paired-block counterpart of the forward-reference left-side ruby (which
-  **is** normative). ~2 occurrences, and the reading sits in the *closer*, so it
-  does not fit the streaming per-run container machinery. Pinned only on demand.
-- The unnumbered `ローマ数字、面-区-点` extension remains deferred.
-  A numbered gaiji with a valid address follows §6.4, including the official §6.3 example.
+The survey found no `ここから中央揃え` and 11 instances of `ここからページの左右中央` without matching closers.
+The latter remain generic annotations.
+Section 6.6 covers centering within an indent.
 
-The full sweep leaves a residue of generic-annotation occurrences (down from
-~194k before successive rounds of corpus grounding). The remainder is
-overwhelmingly **correct** as a generic annotation: open-ended 入力者注 free-text
-prose (not a fixed notation) and forward references whose target is genuinely
-absent — legend *examples* like `（例）［＃「第一章」は中見出し］`, where the quoted
-target never occurs as a preceding run. (A heading whose title merely carries
-ruby is **not** such a case: its target is present, only ruby-split, and is
-resolved ruby-stripped per §7.5 — see `heading_ruby_hint`.)
+Margined alignment with `地寄せ` and compound directives with embedded commands remain deferred.
+Examples include `［＃ここからN字下げ、「」は返り点］` and `［＃ここから字下げ、ここから数式］`.
+An unknown clause preserves the entire directive and raises [`unrecognised-container-directive`](diagnostics.md#unrecognised-container-directive).
 
-As a family in the first group gains full normative text it gains a vector,
-recorded in [Annex E](annex/changelog.md). Coverage is tracked openly with
-full-corpus evidence rather than implied — a processor is never asked to match
-a behaviour this document has not pinned with a vector.
+The left-ruby block form `［＃左にルビ付き］…［＃左に「X」のルビ付き終わり］` occurs about twice.
+Its reading appears in the closer.
+The forward form remains normative.
+
+The unnumbered `ローマ数字、面-区-点` extension remains deferred.
+A numbered gaiji with a valid address follows §6.4, including the official §6.3 example.
+
+Most remaining generic annotations represent free text or absent targets in file legends.
+For example, `（例）［＃「第一章」は中見出し］` has no preceding chapter title.
+Section 7.5 resolves a title with ruby by omitting readings, as in `heading_ruby_hint`.
+
+Each family that gains normative text also gains a vector and an [Annex E](annex/changelog.md) entry.
