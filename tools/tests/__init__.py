@@ -21,3 +21,25 @@ class _Vectors(unittest.TestCase):
             for field in ("nodes", "pairs"):
                 if expected.get(field) != []:
                     self.fail(f"{case}: missing or nonempty expected.{field}")
+
+    def test_ruby_bases_cross_only_the_official_kanji_exceptions(self) -> None:
+        cases = {
+            "市ヶ谷《いちがや》": (0, 27),
+            "二〇歳《はたち》": (0, 24),
+            "数ヶ所《かしょ》": (0, 24),
+            "数\N{FULLWIDTH VERTICAL LINE}ヶ所《かしょ》": (3, 27),
+            "数ヵ所《かしょ》": (6, 24),
+        }
+        for path in suite.VECTORS.glob("ruby_*/vector.json"):
+            vector = json.loads(path.read_text(encoding="utf-8"))
+            source = vector["source"].rstrip("\n")
+            if source not in cases:
+                continue
+            start, end = cases.pop(source)
+            span = {"start": start, "end": end}
+            if vector["expected"]["nodes"] != [{"kind": "ruby", "span": span}]:
+                self.fail(f"Incorrect base in {source}")
+            if vector["expected"]["serialize"] != vector["source"]:
+                self.fail(f"Changed ruby boundary in {source}")
+        if cases:
+            self.fail(f"Missing ruby examples: {list(cases)}")
