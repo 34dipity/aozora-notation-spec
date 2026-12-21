@@ -110,3 +110,15 @@ class _Vectors(unittest.TestCase):
                     self.fail(f"No example tests section {heading[1]}")
         if not cases or not sections or set(cases.values()) - sections:
             self.fail(f"Unmapped sections: {set(cases.values()) - sections}")
+
+    def test_html_alone_cannot_establish_conformance(self) -> None:
+        schema = json.loads(suite.SCHEMA.read_text(encoding="utf-8"))
+        validator = suite.jsonschema.Draft202012Validator(schema)
+        path = suite.VECTORS / "plain_text" / "vector.json"
+        case = json.loads(path.read_text(encoding="utf-8"))
+        case["meta"]["level"] = "may"
+        case["expected"] = {"html": case["expected"]["html"]}
+        if validator.is_valid(case):
+            self.fail("Accepted a vector with no normative comparison")
+        case["expected"]["pairs"] = []
+        validator.validate(case)
