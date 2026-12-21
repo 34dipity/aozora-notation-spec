@@ -2,167 +2,122 @@
 
 ## 10.1 Conforming processor
 
-A **conforming processor** is an implementation that, for every input:
-
-1. produces a result without aborting (§2.4);
-2. applies the §4 normalization and the §5–§7 model; and
-3. satisfies every `must`-level expectation of the conformance suite (§10.3).
-
-A processor need not implement every projection (some have no HTML renderer,
-some no serializer); it conforms with respect to the projections it produces.
-A processor MUST NOT emit, for a `must`-level vector, a projection that
-contradicts that vector.
+A conforming processor produces a result for every input under §2.4.
+It applies the normalization in §4 and the model in §§5–7.
+It satisfies each normative `must` expectation in §10.3.
+Rendering and serialization are optional capabilities.
+A processor MUST NOT contradict a normative expectation in a `must` vector.
 
 ## 10.2 The role of this specification (master)
 
-This specification is designed to be the **single source of truth** a
-processor conforms to. The normative prose, the examples, and the
-machine-readable suite are kept in one repository so they cannot drift: every
-normative example in §6 corresponds to a vector, and a consuming processor
-**SHOULD** pin a tagged release (`vX.Y.Z`) of this repository — a git revision
-also works — and run the suite in its own CI, failing on any `must` mismatch.
+Every normative example in §6 corresponds to a vector.
+Processors SHOULD pin a release or revision and run the suite in continuous integration.
 
 ## 10.3 Conformance suite
 
-The suite lives at `conformance/vectors/`. Each case is a `vector.json`
-validating against `conformance/schema/vector.schema.json` and carrying a
-`source` plus the `expected` projections (`nodes`, `pairs`, `serialize`,
-`diagnostics`, and optionally `html`). The runner contract — how a processor
-consumes a vector, which projections are compared, and how matches are scored
-by level — is `conformance/RUNNER.md`.
+Each `vector.json` in `conformance/vectors/` follows `conformance/schema/vector.schema.json`.
+The field `meta.spec_section` names the governing section.
+Each notation family lists the identifiers of its vectors under “Conformance vectors”.
+Authors MUST mark each normative input example in §6 with a fenced code block.
+The opening line uses three backticks followed immediately by `normative`, a space, and the vector name.
+The block contains the vector source including the last newline.
+Other snippets illustrate syntax.
+The `just validate` command checks each marked input against its vector and section independently of the catalogue list.
+The runner contract appears in `conformance/RUNNER.md`.
 
 ### Levels
 
-| Level | Obligation |
-|---|---|
-| **must** | Every comparable projection MUST match exactly. A mismatch is non-conformance. |
-| **should** | Projections SHOULD match; a documented mismatch is a warning, not non-conformance. |
-| **may** | Informational; divergence is permitted. |
+At level `must`, every comparable normative projection MUST match exactly.
+At level `should`, projections SHOULD match.
+Report and justify any mismatch as a warning.
+Level `may` permits divergence.
 
-For a `must` vector, the `nodes`, `pairs`, and `diagnostics` projections are
-mandatory comparisons; `serialize` is compared when the processor has a
-serializer; `html` is compared when the processor has the reference renderer
-(§8) and the vector's level pins it.
+The suite provides all five projections for every `must` vector.
+Runners MUST compare `nodes`, `pairs`, and `diagnostics` for every `must` vector, including empty arrays.
+Runners MUST compare `serialize` when the processor has a serializer.
+The `html` projection remains informative under §8.
+A stricter rendering check MAY fail a product test independently of conformance.
+Missing required fields, internal processor errors, and cases without a comparable normative projection invalidate the run.
 
 ## 10.4 Claiming conformance
 
-An implementation claiming conformance SHOULD state:
-
-- the specification version it targets (a `vX.Y.Z` release tag; or the git revision);
-- which projections it produces;
-- its results against the suite, including any justified `should`/`may`
-  divergences.
+An implementation claiming conformance SHOULD name its target revision, projections, and results.
+It SHOULD justify divergences for `should` and `may` cases.
 
 ## 10.5 Coverage and growth
 
-The §6 catalogue covers the core notation families. The boundary below is
-grounded in a **full sweep** of every work in
-[`P4suta/aozorabunko_text`](https://github.com/P4suta/aozorabunko_text)
-(17,889 files, re-measured 2026-06-25) — parsed and bucketed by the reference
-implementation, not estimated. Counts are occurrences across that sweep. An
-earlier draft of this section misreported several of them (noted inline); they
-are corrected here from the measured data. The most recent #78 burn-down
-promoted the compound-indent modifier set (§6.6) and the structural-marker
-leaves (§6.19), dropping the residual Unknown (generic-annotation) total from
-3418 to **2848**.
+The [corpus](https://github.com/P4suta/aozorabunko_text) survey on 2026-06-25 covered 17,889 files.
+The counts below refer to occurrences in that survey.
+The reference implementation classified 2,848 annotations as unknown after issue #78, down from 3,418.
 
-### Recognised, pending full §6 promotion
+### Recognized forms awaiting full coverage
 
-These corpus-attested forms are **recognised** by the reference implementation
-(typed distinctly, not the generic-annotation fallback). They are listed here
-because their full normative §6 text and vectors are still being written; until
-then a conforming processor MAY treat them as generic annotations (§6.14), but
-the recommended behaviour is the typed form below.
+Processors MAY retain the following forms as generic annotations under §6.14 until the catalogue defines their full semantics.
+The reference implementation recognizes them separately.
 
-- **File-header 凡例 symbols** — the de-facto-standard legend that prefixes
-  nearly every work: `［＃］` (入力者注, ~14k occurrences), `［＃…］` (返り点),
-  `［＃（…）］` (訓点送り仮名). Empty / placeholder directives — not unrecognised
-  notation. Typed distinctly so they leave the generic-annotation bucket.
-- **Bare-range forms** of families whose `ここから…/ここで…終わり` block form is
-  already in §6: `［＃{N}段階…文字］…［＃…文字終わり］` (font-size, ~15k),
-  `［＃横組み］…終わり` (~3k), `［＃行右/左小書き］…終わり` (~8k),
-  `［＃キャプション］…終わり` (~2.5k).
-- **Block `罫囲み` / `割り注`** (the `ここから…` region forms; the bare
-  `［＃罫囲み］`/`［＃割り注］` remain inline), **`天から{N}字下げ`** (top-origin
-  indent), and the bare **`改行天付き、折り返して{N}字下げ`** hanging indent.
-- **Range bouten** `「X」～「Y」に<kind>` (also `〜`) — marks the whole preceding
-  run from X to Y.
-- **Input-editor notes**: `「X」はママ` (*sic*), `「X」は底本では「Y」` (source
-  divergence), `「X」に「Y」の注記` (side annotation — see the correction below),
-  numbered illustrations `［＃挿絵{N}（…）入る］`, and caption-before figures
-  `「caption」のキャプション付きの(図|挿絵|写真)（file）入る`.
+File legends use `［＃］` for editor notes, `［＃…］` for return marks, and `［＃（…）］` for reading aids.
+The survey found about 14,000 instances of the first form.
 
-### Promoted in the #78 burn-down
+Bare ranges include font sizes such as `［＃{N}段階…文字］…［＃…文字終わり］` and horizontal text such as `［＃横組み］…終わり`.
+The survey found about 15,000 font ranges and 3,000 horizontal ranges.
+It also found about 8,000 `［＃行右/左小書き］…終わり` ranges and 2,500 `［＃キャプション］…終わり` ranges.
 
-Two families that this section previously listed as outside the model are now
-**normative**, each with a `must` vector:
+Block forms of `罫囲み` and `割り注` begin with `ここから`.
+Their bare forms remain inline.
+Other layout forms include `天から{N}字下げ` and `改行天付き、折り返して{N}字下げ`.
+Range bouten marks the run from X to Y with `「X」～「Y」に<kind>` or the variant separator `〜`.
 
-- **Structural-marker leaves (§6.19)** — `［＃本文終わり］` (body end, 242
-  occurrences, the #1 unrecognised body before this change) is a block leaf;
-  `［＃改行］` (forced break, 165) is an inline leaf. See `body_end` and
-  `forced_break`.
-- **Compound-indent modifier set (§6.6)** — the decorative clauses an indent
-  opener may stack after `ここからN字下げ、` (`ゴシック体`, `横書き`/`横組み`,
-  `罫囲み`, `小さい活字`), order-independent on input and re-emitted in a fixed
-  canonical order, are now §6.6-normative (no longer deferred). Page-centring
-  **within** an indent (`ページの左右中央に`) is part of the same compound form
-  and is likewise supported. See `indent_compound_styled`. The canonical order,
-  spellings, and the modifier set are fixed by
-  [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md) (extending
-  [ADR-0003](../docs/adr/0003-canonical-serialization-forms.md)).
+Editor notes include `「X」はママ`, `「X」は底本では「Y」`, and `「X」に「Y」の注記`.
+Numbered illustrations use `［＃挿絵{N}（…）入る］`.
+A caption can precede a figure in `「caption」のキャプション付きの(図|挿絵|写真)（file）入る`.
 
-### Closed as a boundary (kept lossless-generic)
+### Normative examples from issue #78
 
-These forms were reviewed in the #78 burn-down and **closed** for want of corpus
-demand: a conforming processor retains the whole `［＃…］` as a generic annotation
-(§6.14), round-tripping byte-exact. The measured occurrence is recorded so the
-boundary is auditable.
+Section 6.19 defines `［＃本文終わり］` as a block leaf and `［＃改行］` as an inline leaf.
+The survey found 242 and 165 occurrences respectively.
+The corresponding vectors are `body_end` and `forced_break`.
 
-- **Rare bouten in bare-range form** — `［＃鎖線］…［＃鎖線終わり］` and the
-  破線 / 黒三角傍点 variants: **0 occurrences**. The forward-reference form
-  (`「X」に鎖線の傍点` etc.) stays normative; the bare-range deferral is recorded
-  in [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md).
-- **Right-side ruby / annotation** — the right side is already the default
-  `｜《》` ruby, so an explicit `の右に…のルビ` bracket is redundant. The
-  `の右に…のルビ` and `の右に…の注記` forms have **0 occurrences** (an earlier
-  "≈8" was wrong); the attested side-annotation form `「X」に「Y」の注記` is
-  recognised (above).
-- **Table cell / row structure** — `［＃ここから表］` marks a *region*; there is
-  no sanctioned cell or row delimiter (the full-width `／` is an editor
-  convention). `段間に罫` appears just **once** across the sweep and `上段`/`下段`
-  never appear as directives (**0**) — far too sparse to pin a sub-region model.
-- **Column sub-regions** — `上段`/`下段`/`段組み適用外` as in-region directives:
-  **0 occurrences**. The `段組み` region itself is recognised; it carries no
-  sanctioned sub-region split.
+Section 6.6 accepts modifiers after `ここからN字下げ、` in any order.
+They include `ゴシック体`, `横書き` or `横組み`, `罫囲み`, and `小さい活字`.
+The same form supports centering within an indent with `ページの左右中央に`.
+[ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md) extends [ADR-0003](../docs/adr/0003-canonical-serialization-forms.md) with the canonical spellings and order.
+See `indent_compound_styled`.
+
+### Forms preserved as generic annotations
+
+Processors retain unsupported bare bouten and right-side annotation markers as generic annotations under §6.14.
+The survey found no bare ranges for `鎖線`, `破線`, or `黒三角傍点`.
+The forward forms remain normative under [ADR-0004](../docs/adr/0004-compound-indent-and-rare-bouten.md).
+
+Ruby already defaults to the right.
+The survey found no `の右に…のルビ` or `の右に…の注記` directives.
+The side annotation `「X」に「Y」の注記` does occur.
+
+Section 6.13 requires table and column openers and closers to form containers.
+Only the deferred subdirectives inside those regions remain generic annotations.
+The model defines no cell or row delimiter, even where editors use `／`.
+The survey found one `段間に罫` and no directives for `上段`, `下段`, or `段組み適用外`.
+The `段組み` region has no defined subdivisions.
 
 ### Still deferred
 
-- **Block centring with no closer** — `ここから中央揃え` (**0**) and the attested
-  `ここからページの左右中央` (**11**) appear in the corpus **without a matching
-  closer**, so they do not fit the paired-container model and remain generic
-  annotations. (Page-centring *within* an indent **is** supported — §6.6, above.)
-- **地寄せ** (margined right-align) and **embedded-directive compounds** —
-  `［＃ここからN字下げ、「」は返り点］`, `［＃ここから字下げ、ここから数式］` and the
-  like: any unrecognised clause triggers the **decline-whole** rule, so the whole
-  directive is retained losslessly and reports
-  [`unrecognised-container-directive`](diagnostics.md#unrecognised-container-directive).
-- **Left-ruby block form** (`［＃左にルビ付き］…［＃左に「X」のルビ付き終わり］`) —
-  the paired-block counterpart of the forward-reference left-side ruby (which
-  **is** normative). ~2 occurrences, and the reading sits in the *closer*, so it
-  does not fit the streaming per-run container machinery. Pinned only on demand.
-- **`ローマ数字、面-区-点` gaiji form** — needs a node the model does not yet
-  carry; left as a generic annotation until promoted.
+The survey found no `ここから中央揃え` and 11 instances of `ここからページの左右中央` without matching closers.
+The latter remain generic annotations.
+Section 6.6 covers centering within an indent.
 
-The full sweep leaves a residue of generic-annotation occurrences (down from
-~194k before successive rounds of corpus grounding). The remainder is
-overwhelmingly **correct** as a generic annotation: open-ended 入力者注 free-text
-prose (not a fixed notation) and forward references whose target is genuinely
-absent — legend *examples* like `（例）［＃「第一章」は中見出し］`, where the quoted
-target never occurs as a preceding run. (A heading whose title merely carries
-ruby is **not** such a case: its target is present, only ruby-split, and is
-resolved ruby-stripped per §7.5 — see `heading_ruby_hint`.)
+Margined alignment with `地寄せ` and compound directives with embedded commands remain deferred.
+Examples include `［＃ここからN字下げ、「」は返り点］` and `［＃ここから字下げ、ここから数式］`.
+An unknown clause preserves the entire directive and raises [`unrecognised-container-directive`](diagnostics.md#unrecognised-container-directive).
 
-As a family in the first group gains full normative text it gains a vector,
-recorded in [Annex E](annex/changelog.md). Coverage is tracked openly with
-full-corpus evidence rather than implied — a processor is never asked to match
-a behaviour this document has not pinned with a vector.
+The left-ruby block form `［＃左にルビ付き］…［＃左に「X」のルビ付き終わり］` occurs about twice.
+Its reading appears in the closer.
+The forward form remains normative.
+
+The unnumbered `ローマ数字、面-区-点` extension remains deferred.
+A numbered gaiji with a valid address follows §6.4, including the official §6.3 example.
+
+Most remaining generic annotations represent free text or absent targets in file legends.
+For example, `（例）［＃「第一章」は中見出し］` has no preceding chapter title.
+Section 7.5 resolves a title with ruby by omitting readings, as in `heading_ruby_hint`.
+
+Each family that gains normative text also gains a vector and an [Annex E](annex/changelog.md) entry.

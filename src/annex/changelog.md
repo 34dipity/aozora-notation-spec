@@ -1,42 +1,43 @@
 # Annex E. Change log
 
-The authoritative change log is `CHANGELOG.md` at the repository root; this
-annex mirrors it for readers of the rendered book.
+This annex summarizes the authoritative `CHANGELOG.md` at the repository root.
 
 ## Draft v0.1.0 (unreleased) <!-- x-release-please-version -->
 
-**Added** — the initial framework (§§1–5, 7–12) and annexes; normative
-notation families (ruby including the left-side ruby (saidoku-moji building
-block) and the left-side annotation 注記, bouten/bousen including the range form, 左に side,
-and the rare 鎖線 / 破線 / 黒三角傍点 variants, tate-chu-yoko, gaiji, the
-layout containers including the 折り返し字下げ hanging form, the 字詰め
-line-width form, the single-line centring marker and the combined 字下げ＋ページ
-左右中央 form, tables / columns (表・段組
-block layout containers), keigakomi, warichu, breaks, headings (大/中/小 levels ×
-standard/同行/窓 styles, in forward-reference, paired, and block forms),
-illustrations, bold/italic (太字・斜体), input-editor annotations,
-double-angle quotation (二重山括弧, ≪…≫ → 《…》), the superscript /
-subscript / side-glyph families (§6.16: 上付き小文字・下付き小文字・
-行右小書き・行左小書き), the character-size change (§6.17:
-`N段階大きな/小さな文字`, both the forward-reference and `ここから/ここで`
-block forms), and horizontal writing (§6.18: 横組み, inline `は横組み` and the
-`ここから/ここで` block));
-the bundled illustration caption `挿絵（file）「caption」入る` (§6.11);
-the families the official guide treats as provisional or that this revision has
-not yet pinned, documented with their notation (the block centring form, the
-段組 sub-directives, the left-ruby block form, and the standalone caption
-directive — see §10.5); the machine-readable
-conformance suite (schema, vectors, runner contract); and the decision
-records under `docs/adr/`.
+**Added**
 
-**Changed** — recharacterized the double-angle quotation (二重山括弧, §6.15):
-an earlier draft mis-described `《《…》》` as a "double-bracket bouten" selected
-over ruby by leftmost-longest. The input encoding is `≪…≫` (U+226A/U+226B),
-restored to the display form `《…》` (U+300A/U+300B); a literal `《《…》》` in
-source is two ruby openers (a `nested-ruby` error). The `double_ruby` vector
-is renamed `angle_quote`.
+The draft includes the initial framework (§§1–5, 7–12) and annexes.
 
-Versioning: the specification follows [Semantic Versioning](https://semver.org).
-While pre-1.0 (`0.x`), a normative change that can break a conforming processor
-bumps the minor; backward-compatible additions and fixes bump the patch. See
-§10.5 for how provisional families graduate to `must` coverage.
+- Ruby includes left-side ruby for saidoku-moji and the left-side annotation 注記.
+  Bouten and bousen include ranges, the 左に position, and the rare 鎖線, 破線, and 黒三角傍点 variants.
+- The catalogue covers tate-chu-yoko, gaiji, keigakomi, warichu, and breaks.
+  Layout containers include the 折り返し字下げ hanging form, 字詰め line width, the single-line centering marker, combined 字下げ and ページ左右中央, tables (表), and columns (段組).
+- Headings combine 大, 中, or 小 levels with standard, 同行, or 窓 styles in forward-reference, paired, and block forms.
+  Other families include illustrations, the bundled caption `挿絵（file）「caption」入る` (§6.11), bold and italic (太字 and 斜体), input-editor annotations, and double-angle quotation (二重山括弧, `≪…≫` displayed as `《…》`).
+- Section 6.16 covers superscripts, subscripts, and side glyphs (上付き小文字, 下付き小文字, 行右小書き, and 行左小書き).
+  Section 6.17 covers character size (`N段階大きな/小さな文字`) in forward references and `ここから/ここで` blocks.
+  Section 6.18 covers horizontal writing (横組み) with `は横組み` inline and `ここから/ここで` blocks.
+- Provisional forms include block centering, 段組 subdirectives, the left-ruby block, and the standalone caption directive (§10.5).
+- The conformance suite includes a schema, vectors, and a runner contract.
+  Decision records appear in `docs/adr/`.
+
+**Changed**
+
+Ruby treats `ヶ` and `〇` as kanji and `ヵ` as katakana (§6.1).
+An accented Latin word in `〔…〕` can carry ruby, and a gaiji resolving to `U+303B` counts as kanji.
+Gaiji addresses retain the optional `面区点番号` prefix (§6.4).
+Paired tate-chu-yoko around same-line gaiji uses `combineUpright` and the reference class `aozora-combine-upright` (§6.3).
+The draft called the node `tate-chu-yoko` and the class `aozora-tcy`.
+Every vector needs `meta.spec_section`, and every `must` vector needs all five projections (§10.3).
+Use empty arrays for absent nodes and pairs.
+Reference HTML remains informative.
+
+Section 6.15 corrects the earlier interpretation of `《《…》》` as double-bracket bouten under the leftmost-longest rule.
+The input `≪…≫` (U+226A and U+226B) displays as `《…》` (U+300A and U+300B).
+Literal `《《…》》` in source has two ruby openers and raises `nested-ruby`.
+The `angle_quote` vector replaces `double_ruby`.
+
+The specification follows [Semantic Versioning](https://semver.org).
+Before 1.0, normative changes that can break a conforming processor increase the minor version.
+Backward-compatible additions and fixes increase the patch version.
+Section 10.5 explains how provisional families gain `must` coverage.

@@ -1,50 +1,44 @@
 # Change log
 
-All notable changes to this specification are recorded here. This document
-follows [Keep a Changelog](https://keepachangelog.com/) conventions and the
-specification is versioned per [Semantic Versioning](https://semver.org).
-**Pre-1.0 (`0.x`):** a normative change that can break a conforming processor
-bumps the **minor** (`0.x → 0.(x+1).0`); backward-compatible additions and fixes
-bump the **patch**. At `1.0.0` the contract switches to MAJOR-for-breaking.
+The specification follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org).
+Before 1.0, normative changes that can break a conforming processor increase the minor version.
+Backward-compatible additions and fixes increase the patch version.
+From 1.0.0 onward, breaking changes increase the major version.
 
 ## [Unreleased]
 
 ### Added
 
-- Initial framework: introduction, conventions (RFC 2119), document model and
-  encoding, pre-processing (normalization), lexical syntax (ABNF), structural
-  processing model, reference rendering, diagnostics, conformance, security,
-  references, and annexes.
-- Normative notation families: ruby (incl. the left-side ruby that, with
-  okurigana and a return mark, composes a saidoku-moji 再読文字), bouten/bousen
-  (including the range form, 左に position, and the rare 鎖線 / 破線 /
-  黒三角傍点 variants), tate-chu-yoko, gaiji
-  (men-ku-ten / U+XXXX / description fallback + 〔…〕 accent decomposition),
-  layout containers (字下げ — incl. the 折り返し字下げ hanging form — /
-  地付き / 地上げ, block and single-line; 字詰め line-width, block; the
-  single-line centring marker ページの左右中央 / 中央揃え),
-  tables and columns (表 / N段組, block layout containers),
-  keigakomi, warichu, breaks,
-  headings (大/中/小 levels × standard/同行/窓 styles; forward-reference
-  promotion to `<h1>`–`<h3>`, plus paired and block delimited forms),
-  illustrations, bold / italic (太字・斜体 — forward-reference, bare inline
-  range, and ここから block range), input-editor annotations, and double-angle
-  quotation (二重山括弧, input `≪…≫` → display `《…》`).
-- Families the official guide treats as provisional, documented with their
-  notation pending full normative text: the
-  block centring form, margined right-alignment (地寄せ), and the table/column
-  sub-directives (上段/下段, 段間に罫).
-- Machine-readable conformance test-vector suite (`conformance/vectors/`) with
-  its JSON Schema and runner contract.
-- Decision records under `docs/adr/` for normative choices made where the
-  official 注記一覧 is silent or ambiguous.
+- The initial framework covers the introduction, RFC 2119 conventions, document model and encoding, normalization, ABNF, and structural processing model.
+  It also covers reference rendering, diagnostics, conformance, security, references, and annexes.
+- Ruby includes left-side ruby, which combines with okurigana and a return mark to form a saidoku-moji (再読文字).
+  Bouten and bousen include the range form, the 左に position, and the rare 鎖線, 破線, and 黒三角傍点 variants.
+- The catalogue includes tate-chu-yoko and gaiji with men-ku-ten, U+XXXX, description fallback, and `〔…〕` accent decomposition.
+- Layout covers block and single-line 字下げ, 地付き, and 地上げ, including the 折り返し字下げ hanging form.
+  It also covers the 字詰め block width and single-line centering with ページの左右中央 or 中央揃え.
+  Tables and columns (表 and N段組) form block containers.
+- The catalogue includes keigakomi, warichu, breaks, and illustrations.
+  Headings combine 大, 中, or 小 levels with standard, 同行, or 窓 styles.
+  Forward references promote headings to `<h1>` through `<h3>`.
+  Paired and block forms also apply.
+- Bold and italic (太字 and 斜体) support forward references, bare inline ranges, and ここから block ranges.
+  Other families include input-editor annotations and double-angle quotation (二重山括弧), which displays `≪…≫` as `《…》`.
+- Provisional forms include block centering, margined right alignment (地寄せ), and table and column subdirectives (上段, 下段, and 段間に罫).
+- The conformance suite includes vectors in `conformance/vectors/`, a JSON Schema, and a runner contract.
+- Decision records in `docs/adr/` address gaps and ambiguities in the official 注記一覧.
 
 ### Changed
 
-- Recharacterized the double-angle quotation (二重山括弧, §6.15). An earlier
-  draft described `《《…》》` as a "double-bracket bouten" construct selected over
-  ruby by the leftmost-longest rule. That was incorrect: the input encoding is
-  `≪…≫` (U+226A / U+226B), restored to the display form `《…》`
-  (U+300A / U+300B), and a literal `《《…》》` in source is two ruby openers
-  (a `nested-ruby` error). The `double_ruby` conformance vector is renamed
-  `angle_quote`.
+- Count `ヶ` and `〇` as kanji when inferring a ruby base or omitting its marker (§6.1).
+  Continue to treat `ヵ` as katakana.
+- Attach ruby to an accented Latin word in `〔…〕` and count a gaiji resolving to `U+303B` as kanji (§6.1).
+  Recognize the `面区点番号` prefix on a gaiji address and retain it in serialization (§6.4).
+- Keep paired tate-chu-yoko around same-line gaiji (§6.3).
+  Use the existing `combineUpright` node and `aozora-combine-upright` class in place of the draft names `tate-chu-yoko` and `aozora-tcy`.
+- Supply `meta.spec_section` for each vector and all five projections for every `must` vector (§10.3).
+  Use empty arrays for absent nodes and pairs.
+  Reference HTML remains informative.
+- Section 6.15 corrects the earlier interpretation of `《《…》》` as double-bracket bouten under the leftmost-longest rule.
+  The input `≪…≫` (U+226A and U+226B) displays as `《…》` (U+300A and U+300B).
+  Literal `《《…》》` in source has two ruby openers and raises `nested-ruby`.
+  The `angle_quote` vector replaces `double_ruby`.
