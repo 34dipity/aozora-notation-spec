@@ -36,6 +36,8 @@ element     = gaiji-ref / ruby / angle-quote / accent-span / directive / text
 ; ===== Directive:  ［＃ body ］ =====
 ; `body` is opaque here; §6 classifies it (page break, indent, bouten, …).
 directive   = LBRACK HASH body RBRACK
+tcy-open    = LBRACK HASH %x7E26.4E2D.6A2A RBRACK
+tcy-close   = LBRACK HASH %x7E26.4E2D.6A2A.7D42.308F.308A RBRACK
 body        = *body-char
 body-char   = %x0-FF3C / %xFF3E-10FFFF      ; any scalar except ］ (U+FF3D)
 

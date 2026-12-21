@@ -5,6 +5,9 @@ This section defines the **structure** built on top: how openers pair with close
 
 ## 7.1 Pairing
 
+The [paired tate-chu-yoko form](notation/tate-chu-yoko.md) has a separate rule.
+It resolves within one line before container pairing and leaves the stack unchanged.
+
 Some constructs are **paired**: an opener and a matching closer with content between them.
 The paired families are:
 
