@@ -19,9 +19,9 @@ For example, [an essay on science](https://github.com/P4suta/aozorabunko_text/bl
 
 ## Decision
 
-Keep both markers when the same line encloses a gaiji reference.
+Pair each closer with the nearest pending opener on its line only for gaiji content.
 Apply the usual canonical rules inside the range.
-Preserve other markers as generic directives and process the intervening text normally.
+Keep unpaired markers as generic directives.
 
 ## Alternatives
 
@@ -35,5 +35,5 @@ Revisit the restriction if the guide extends paired notation or a separate decis
 
 ## Confirmation
 
-The §6.3 vectors check the official example, a plain range, a missing closer, and a line break.
-Only the official example produces a `combineUpright` node.
+The §6.3 vectors check the official example and recovery boundaries.
+Two competing openers yield a generic marker followed by one `combineUpright` node.

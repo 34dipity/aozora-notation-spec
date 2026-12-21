@@ -15,7 +15,7 @@ tcy-open = LBRACK HASH %x7E26.4E2D.6A2A RBRACK
 tcy-close = LBRACK HASH %x7E26.4E2D.6A2A.7D42.308F.308A RBRACK
 ```
 
-```text
+```normative tate_chu_yoko_gaiji
 ［＃縦中横］（※［＃ローマ数字1、1-13-21］）［＃縦中横終わり］
 ```
 
@@ -44,8 +44,18 @@ A missing forward target raises [`tcy-target-not-found`](../diagnostics.md#tcy-t
 If a marker lacks a matching partner on the same line or the target lacks a gaiji, processors MUST preserve the markers as generic annotations under §6.14.
 Process the intervening content normally.
 
+Read the markers from left to right on each line.
+Only the most recent opener since the previous closer can pair with the next closer.
+An intervening opener replaces the pending opener and leaves the earlier marker as a generic annotation.
+Each closer clears the pending opener, even when the enclosed text lacks a gaiji.
+
+```normative tate_chu_yoko_repeated_opener
+［＃縦中横］［＃縦中横］※［＃「ローマ数字1」、1-13-21］［＃縦中横終わり］
+```
+
 ## Conformance vectors
 
 The forward cases are `tate_chu_yoko` and `tate_chu_yoko_found`.
 The official paired example is `tate_chu_yoko_gaiji`.
+The competing opener example is `tate_chu_yoko_repeated_opener`.
 See `tate_chu_yoko_plain`, `tate_chu_yoko_unclosed`, and `tate_chu_yoko_split` for recovery.
