@@ -31,6 +31,7 @@ Extending the character class to literal `U+303B` would go beyond the manual.
 
 Processors need the resolved character and the original notation.
 Ordinary bracketed prose and mixed phrases remain outside the accent rule.
+Revisit the boundary if the guide gives a phrase one implicit reading.
 
 ## Confirmation
 
