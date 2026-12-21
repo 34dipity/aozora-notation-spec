@@ -45,6 +45,51 @@ class _Vectors(unittest.TestCase):
         if cases:
             self.fail(f"Missing ruby examples: {list(cases)}")
 
+    def test_accented_ruby_survives_composition(self) -> None:
+        left = "\N{LEFT TORTOISE SHELL BRACKET}"
+        right = "\N{RIGHT TORTOISE SHELL BRACKET}"
+        canonical = f"{left}Étude{right}《エチュード》\n"
+        for form, source in [
+            ("digraph", f"{left}E'tude{right}《エチュード》\n"),
+            ("composed", canonical),
+        ]:
+            path = suite.VECTORS / f"ruby_accent_{form}" / "vector.json"
+            if not path.is_file():
+                self.fail(f"Missing accented ruby example: {form}")
+            case = json.loads(path.read_text(encoding="utf-8"))
+            expected = case["expected"]
+            if case["source"] != source or expected["serialize"] != canonical:
+                self.fail(f"Incorrect accent normalization: {form}")
+            if expected["nodes"] != [{"kind": "ruby", "span": {"start": 0, "end": 33}}]:
+                self.fail(f"Incomplete ruby span: {form}")
+            if "<ruby>Étude<rp>" not in expected["html"]:
+                self.fail(f"Incorrect rendered base: {form}")
+            if bool(expected["diagnostics"]) != (source != canonical):
+                self.fail(f"Unexpected accent diagnostic: {form}")
+
+    def test_iteration_gaiji_obeys_the_ruby_marker(self) -> None:
+        for form, start, end in [
+            ("prefixed", 0, 69),
+            ("prefixed_explicit", 3, 72),
+            ("short", 0, 54),
+            ("short_explicit", 3, 57),
+        ]:
+            path = suite.VECTORS / f"ruby_iteration_{form}" / "vector.json"
+            if not path.is_file():
+                self.fail(f"Missing iteration mark example: {form}")
+            case = json.loads(path.read_text(encoding="utf-8"))
+            expected = case["expected"]
+            span = {"start": start, "end": end}
+            if expected["nodes"] != [{"kind": "ruby", "span": span}]:
+                self.fail(f"Incorrect iteration mark scope: {form}")
+            lead = "<p>益<ruby>" if start else "<p><ruby>益"
+            html = expected["html"]
+            if not html.startswith(lead) or "U+303B" not in html:
+                self.fail(f"Incorrect rendered iteration mark: {form}")
+            saved = case["source"].replace("二の字点", "「二の字点」")
+            if expected["serialize"] != saved:
+                self.fail(f"Lost marker or address: {form}")
+
     def test_same_line_gaiji_ranges_project_one_nonoverlapping_node(self) -> None:
         cases = {
             "gaiji": ["combineUpright"],

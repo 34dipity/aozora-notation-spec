@@ -31,6 +31,8 @@ From 1.0.0 onward, breaking changes increase the major version.
 
 - Count `ヶ` and `〇` as kanji when inferring a ruby base or omitting its marker (§6.1).
   Continue to treat `ヵ` as katakana.
+- Attach ruby to an accented Latin word in `〔…〕` and count a gaiji resolving to `U+303B` as kanji (§6.1).
+  Recognize the `面区点番号` prefix on a gaiji address and retain it in serialization (§6.4).
 - Keep paired tate-chu-yoko around same-line gaiji (§6.3).
   Use the existing `combineUpright` node and `aozora-combine-upright` class in place of the draft names `tate-chu-yoko` and `aozora-tcy`.
 - Supply `meta.spec_section` for each vector and all five projections for every `must` vector (§10.3).

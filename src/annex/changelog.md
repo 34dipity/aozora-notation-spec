@@ -24,6 +24,8 @@ The draft includes the initial framework (§§1–5, 7–12) and annexes.
 **Changed**
 
 Ruby treats `ヶ` and `〇` as kanji and `ヵ` as katakana (§6.1).
+An accented Latin word in `〔…〕` can carry ruby, and a gaiji resolving to `U+303B` counts as kanji.
+Gaiji addresses retain the optional `面区点番号` prefix (§6.4).
 Paired tate-chu-yoko around same-line gaiji uses `combineUpright` and the reference class `aozora-combine-upright` (§6.3).
 The draft called the node `tate-chu-yoko` and the class `aozora-tcy`.
 Every vector needs `meta.spec_section`, and every `must` vector needs all five projections (§10.3).

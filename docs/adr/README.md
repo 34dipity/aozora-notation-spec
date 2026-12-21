@@ -19,6 +19,7 @@ Once accepted an ADR is never edited for content — it is *superseded* by a lat
 | [0007](0007-release-safety-layers.md) | Release safety layers — approval gate, App-only tags, provenance | accepted |
 | [Source preservation](preserve-source-during-recovery.md) | Preserve decoded source during recovery serialization | accepted |
 | [Tate-chu-yoko](paired-tate-chu-yoko-with-gaiji.md) | Keep paired tate-chu-yoko around gaiji | proposed |
+| [Ruby bases](ruby-over-accent-spans-and-iteration-marks.md) | Ruby over accent spans and iteration marks | proposed |
 
 Decisions are grounded in the official guide and the real Aozora Bunko corpus; corpus frequency claims cite the observation that motivated them.
 
