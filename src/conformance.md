@@ -2,56 +2,44 @@
 
 ## 10.1 Conforming processor
 
-A **conforming processor** is an implementation that, for every input:
-
-1. produces a result without aborting (§2.4);
-2. applies the §4 normalization and the §5–§7 model; and
-3. satisfies every `must`-level expectation of the conformance suite (§10.3).
-
-A processor need not implement every projection (some have no HTML renderer,
-some no serializer); it conforms with respect to the projections it produces.
-A processor MUST NOT emit, for a `must`-level vector, a projection that
-contradicts that vector.
+A conforming processor produces a result for every input under §2.4.
+It applies the normalization in §4 and the model in §§5–7.
+It satisfies each normative `must` expectation in §10.3.
+Rendering and serialization are optional capabilities.
+A processor MUST NOT contradict a normative expectation in a `must` vector.
 
 ## 10.2 The role of this specification (master)
 
-This specification is designed to be the **single source of truth** a
-processor conforms to. The normative prose, the examples, and the
-machine-readable suite are kept in one repository so they cannot drift: every
-normative example in §6 corresponds to a vector, and a consuming processor
-**SHOULD** pin a tagged release (`vX.Y.Z`) of this repository — a git revision
-also works — and run the suite in its own CI, failing on any `must` mismatch.
+Every normative example in §6 corresponds to a vector.
+Processors SHOULD pin a release or revision and run the suite in continuous integration.
 
 ## 10.3 Conformance suite
 
-The suite lives at `conformance/vectors/`. Each case is a `vector.json`
-validating against `conformance/schema/vector.schema.json` and carrying a
-`source` plus the `expected` projections (`nodes`, `pairs`, `serialize`,
-`diagnostics`, and optionally `html`). The runner contract — how a processor
-consumes a vector, which projections are compared, and how matches are scored
-by level — is `conformance/RUNNER.md`.
+Each `vector.json` in `conformance/vectors/` follows `conformance/schema/vector.schema.json`.
+The field `meta.spec_section` names the governing section.
+Each notation family lists the identifiers of its normative examples under “Conformance vectors”.
+The `just validate` command checks the references and section numbers.
+The runner contract appears in `conformance/RUNNER.md`.
 
 ### Levels
 
 | Level | Obligation |
 |---|---|
-| **must** | Every comparable projection MUST match exactly. A mismatch is non-conformance. |
+| **must** | Every comparable normative projection MUST match exactly. |
 | **should** | Projections SHOULD match; a documented mismatch is a warning, not non-conformance. |
 | **may** | Informational; divergence is permitted. |
 
-For a `must` vector, the `nodes`, `pairs`, and `diagnostics` projections are
-mandatory comparisons; `serialize` is compared when the processor has a
-serializer; `html` is compared when the processor has the reference renderer
-(§8) and the vector's level pins it.
+The suite provides all five projections for every `must` vector.
+Runners MUST compare `nodes`, `pairs`, and `diagnostics` for every `must` vector, including empty arrays.
+Runners MUST compare `serialize` when the processor has a serializer.
+The `html` projection remains informative under §8.
+A stricter rendering check MAY fail a product test independently of conformance.
+Missing required fields, internal processor errors, and cases without a comparable normative projection invalidate the run.
 
 ## 10.4 Claiming conformance
 
-An implementation claiming conformance SHOULD state:
-
-- the specification version it targets (a `vX.Y.Z` release tag; or the git revision);
-- which projections it produces;
-- its results against the suite, including any justified `should`/`may`
-  divergences.
+An implementation claiming conformance SHOULD name its target revision, projections, and results.
+It SHOULD justify divergences for `should` and `may` cases.
 
 ## 10.5 Coverage and growth
 
@@ -150,8 +138,8 @@ boundary is auditable.
   the paired-block counterpart of the forward-reference left-side ruby (which
   **is** normative). ~2 occurrences, and the reading sits in the *closer*, so it
   does not fit the streaming per-run container machinery. Pinned only on demand.
-- **`ローマ数字、面-区-点` gaiji form** — needs a node the model does not yet
-  carry; left as a generic annotation until promoted.
+- The unnumbered `ローマ数字、面-区-点` extension remains deferred.
+  A numbered gaiji with a valid address follows §6.4, including the official §6.3 example.
 
 The full sweep leaves a residue of generic-annotation occurrences (down from
 ~194k before successive rounds of corpus grounding). The remainder is
