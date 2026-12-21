@@ -122,3 +122,26 @@ class _Vectors(unittest.TestCase):
             self.fail("Accepted a vector with no normative comparison")
         case["expected"]["pairs"] = []
         validator.validate(case)
+
+    def test_normative_source_blocks_match_the_governing_vectors(self) -> None:
+        examples = set()
+        for page in (suite.REPO / "src").rglob("*.md"):
+            text = page.read_text(encoding="utf-8")
+            for block in text.split("```normative")[1:]:
+                header, _, body = block.partition("\n")
+                name = header.strip()
+                if not re.fullmatch(r"[a-z0-9_]+", name):
+                    self.fail(f"{page}: invalid normative example {header}")
+                path = suite.VECTORS / name / "vector.json"
+                if not path.is_file():
+                    self.fail(f"{page}: missing normative vector {name}")
+                vector = json.loads(path.read_text(encoding="utf-8"))
+                section = vector["meta"]["spec_section"]
+                if not text.startswith(f"# {section} "):
+                    self.fail(f"{page}: {name} belongs to section {section}")
+                source, fence, _ = body.partition("```")
+                if not fence or source != vector["source"]:
+                    self.fail(f"{page}: wrong source for {name}")
+                examples.add(name)
+        if "tate_chu_yoko_repeated_opener" not in examples:
+            self.fail("The competing opener example needs a normative vector")
