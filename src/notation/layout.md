@@ -97,7 +97,7 @@ abs-size-keyword  = %s"特大文字" / %s"大文字" / %s"中文字" / %s"小文
   **Canonical spellings** are normalised on serialize: `中央揃え` / `左右中央` → `ページの左右中央に`; `ゴチック` → `ゴシック体`; `横組み` → `横書き`.
   The line-layout clauses `字詰め` (LineWidth) and `字組み` (Kumi) are **distinct** and are never merged.
   The top-flush hanging form `ここから天付き、折り返してM字下げ` models as amount `0` plus wrap `M` and canonicalises to `ここから0字下げ、折り返してM字下げ`.
-  These canonical picks are fixed by [ADR-0004](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md) (extending [ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md)).
+  These canonical picks are fixed by [ADR-0004](https://github.com/34dipity/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md) (extending [ADR-0003](https://github.com/34dipity/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md)).
 - **Decline-whole on any unknown clause (losslessness).** A compound opener governs a container **only when every clause is recognised**.
   If **any** clause is unrecognised (e.g. `横組み右揃えで`, `数式`, `本文よりひとまわり大きい太ゴシック体`, or an embedded forward reference such as `「」は返り点`), the **whole** `［＃…］` is retained as a generic annotation (§6.14), reports [`unrecognised-container-directive`](../diagnostics.md#unrecognised-container-directive), and round-trips **byte-exact**.
   A partially-recognised set never opens a container.
@@ -126,7 +126,7 @@ abs-size-keyword  = %s"特大文字" / %s"大文字" / %s"中文字" / %s"小文
 
 ## Further layout directives
 
-This revision pins normative semantics for 字下げ (including the 折り返し字下げ hanging form and the top-flush 天付き form), 地付き / 地上げ, 字詰め (`ここからN字詰め`), the single-line centring marker (`ページの左右中央` / `中央揃え`), and the **compound indent** opener whose `ここからN字下げ` carries a `、`-separated clause stack — a page-centre clause, a line-layout clause (`字詰め` / `字組み`), and the decorative styles ゴシック体, 横書き (= 横組み), 罫囲み, and 小さい活字 (canonical order, spellings, and the decline-whole-on-unknown rule are fixed in [ADR-0004](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md)).
+This revision pins normative semantics for 字下げ (including the 折り返し字下げ hanging form and the top-flush 天付き form), 地付き / 地上げ, 字詰め (`ここからN字詰め`), the single-line centring marker (`ページの左右中央` / `中央揃え`), and the **compound indent** opener whose `ここからN字下げ` carries a `、`-separated clause stack — a page-centre clause, a line-layout clause (`字詰め` / `字組み`), and the decorative styles ゴシック体, 横書き (= 横組み), 罫囲み, and 小さい活字 (canonical order, spellings, and the decline-whole-on-unknown rule are fixed in [ADR-0004](https://github.com/34dipity/aozora-notation-spec/blob/main/docs/adr/0004-compound-indent-and-rare-bouten.md)).
 
 Deferred to a later revision (§10.5): the **block** centring form (`ここから中央揃え` / `ここからページの左右中央`, which has no closer in the corpus and so does not fit the paired-container model — page-centring **within** an indent is supported, above), and margined right-alignment (地寄せ).
 Also deferred (and declining losslessly) are **embedded-directive** compounds, in which a clause is itself another notation construct rather than a layout modifier (e.g. `ここから2字下げ、「」は返り点`, `ここから字下げ、ここから数式`).
