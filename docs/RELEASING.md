@@ -20,14 +20,13 @@ either.
 
 ## Activation (one-time)
 
-1. **Create a GitHub App** (under your account or the org) and install it on
-   `P4suta/aozora-notation-spec`. Repository permissions:
-   - **Contents: Read & write** (push the `release-please--*` branch; create the
-     tag + Release),
+1. **Create a GitHub App** (under your account or the org) and install it on `34dipity/aozora-notation-spec`.
+   Repository permissions:
+   - **Contents: Read & write** (push the `release-please--*` branch; create the tag + Release),
    - **Pull requests: Read & write** (open / maintain the Release PR),
    - (add **Issues: Read & write** only if Release Please label creation fails).
-   No webhook needed. Record the **Client ID**; also note the numeric **App ID**
-   if you intend to apply the optional tag-creation lock later.
+     No webhook needed.
+     Record the **Client ID**; also note the numeric **App ID** if you intend to apply the optional tag-creation lock later.
 
 2. **Create the `release` environment** (Settings → Environments):
    deployment branch policy = `main` only, **no required reviewers**, no wait

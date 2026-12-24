@@ -20,12 +20,12 @@ The fullwidth vertical line `｜` (U+FF5C) marks an explicit base.
 The explicit base starts immediately after `｜` and ends immediately before `《`.
 Without the marker, a processor MUST take the maximal trailing run of kanji in the preceding text.
 It MAY also take a single run of hiragana, katakana, or Latin letters.
-An implicit base MUST stop at a change of class or at a preceding notation construct, subject to the [accent and gaiji rules](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/ruby-over-accent-spans-and-iteration-marks.md) below.
+An implicit base MUST stop at a change of class or at a preceding notation construct, subject to the [accent and gaiji rules](https://github.com/34dipity/aozora-notation-spec/blob/main/docs/adr/ruby-over-accent-spans-and-iteration-marks.md) below.
 
 For both parsing and marker omission, processors MUST count `仝々〆〇ヶ` as kanji.
 The [official ruby rules](https://www.aozora.gr.jp/annotation/etc.html#ruby) and the [input manual](https://www.aozora.gr.jp/aozora-manual/index-input.html#ruby) give the five exceptions.
 The class excludes `ヵ` (U+30F5), which remains katakana.
-The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/%E4%BD%9C%E5%93%81) contains the following examples.
+The [corpus](https://github.com/34dipity/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2/%E4%BD%9C%E5%93%81) contains the following examples.
 Each reading covers all three characters.
 
 ```normative ruby_ichigaya
@@ -106,7 +106,7 @@ The `ruby` node carries the base and reading.
 Its span begins at the marker or the first implicit base character and includes the closing `》`.
 The reference renderer uses HTML `<ruby>` with `<rp>` fallback parentheses (§8).
 
-Canonical serialization omits `｜` exactly when the implicit form preserves the base ([ADR-0003](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md)).
+Canonical serialization omits `｜` exactly when the implicit form preserves the base ([ADR-0003](https://github.com/34dipity/aozora-notation-spec/blob/main/docs/adr/0003-canonical-serialization-forms.md)).
 As an exception, a serializer MAY retain an explicit marker on an accented word as defined above.
 Recovery serialization preserves the decoded input, including an explicit `｜` (§7.6).
 

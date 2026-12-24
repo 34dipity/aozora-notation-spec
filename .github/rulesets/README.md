@@ -1,9 +1,7 @@
 # Repository rulesets (as code)
 
-Branch protection for `P4suta/aozora-notation-spec` lives here as
-version-controlled JSON, applied through the GitHub REST API. This is the
-modern replacement for classic branch-protection rules: reviewable in a PR,
-reproducible, and auditable — instead of opaque clicks in the settings UI.
+Branch protection for `34dipity/aozora-notation-spec` lives here as version-controlled JSON, applied through the GitHub REST API.
+This is the modern replacement for classic branch-protection rules: reviewable in a PR, reproducible, and auditable — instead of opaque clicks in the settings UI.
 
 GitHub's own ruleset import/export uses exactly this JSON shape
 (`POST/PUT /repos/{owner}/{repo}/rulesets`), so these files round-trip with the UI.
@@ -41,7 +39,7 @@ A maintainer runs these with repo-admin scope; committing the JSON does **not**
 activate anything.
 
 ```sh
-REPO=P4suta/aozora-notation-spec
+REPO=34dipity/aozora-notation-spec
 
 # Create (POST). Run once per ruleset.
 gh api "repos/$REPO/rulesets" -X POST --input .github/rulesets/main-branch.json
@@ -67,7 +65,7 @@ with the App's numeric **App ID** (App settings page — *not* the Client ID, *n
 the bot user id) injected at apply time:
 
 ```sh
-REPO=P4suta/aozora-notation-spec
+REPO=34dipity/aozora-notation-spec
 APP_ID=<release-app-numeric-id>
 gh api "repos/$REPO/rulesets" -X POST --input <(jq -n --argjson app "$APP_ID" '{
   name: "release-tags-app-only",

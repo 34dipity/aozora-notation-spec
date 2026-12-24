@@ -26,8 +26,8 @@ The paired form encloses the target between two markers on the same line.
 The target MUST include a `gaiji-ref` (§5.4) as a direct child of the range.
 A gaiji nested inside another construct does not satisfy the requirement.
 The range MUST stay within a single block (§7.3).
-The [corpus](https://github.com/P4suta/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2) also contains pairs around fractions and subscripts.
-The [pairing decision](https://github.com/P4suta/aozora-notation-spec/blob/main/docs/adr/paired-tate-chu-yoko-with-gaiji.md) limits recognition to ranges with gaiji.
+The [corpus](https://github.com/34dipity/aozorabunko_text/tree/2829114397cedb8de96d5c0b5bd8f5279075cda2) also contains pairs around fractions and subscripts.
+The [pairing decision](https://github.com/34dipity/aozora-notation-spec/blob/main/docs/adr/paired-tate-chu-yoko-with-gaiji.md) limits recognition to ranges with gaiji.
 
 ## Semantics
 
