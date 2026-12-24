@@ -99,7 +99,6 @@ jobs:
             echo "Not a Release PR — gate not applicable."
           fi
 
-  # It passes only when every job it needs succeeded or was skipped.
   required:
     name: required
     if: always()
