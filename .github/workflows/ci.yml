@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Skip only GitHub Dependabot security PRs because their subjects and bodies exceed 50/72, while routine Mend-hosted Renovate PRs use Conventional Commit titles.
-    # Guard on the PR *author*, not `github.actor`, so a maintainer `gh pr update-branch` on a bot PR does not flip the guard and fail the lint (P4suta/aozora#113).
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +58,6 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
-      # Install from the pinned manifest so host == CI and Mend-hosted Renovate can track the Python dependencies under the shared P4suta policy.
       - name: Install Python deps
         run: pip install -r tools/requirements.txt
 
@@ -101,8 +99,6 @@ jobs:
             echo "Not a Release PR — gate not applicable."
           fi
 
-  # The one status check branch protection requires,
-  # named the same in every P4suta repository.
   # It passes only when every job it needs succeeded or was skipped.
   required:
     name: required

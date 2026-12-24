@@ -2,7 +2,6 @@
 # It complements Mend-hosted Renovate updates by gating what every pull request adds.
 #
 # Action pinning uses full commit SHAs, and the `# vX.Y.Z` trailer is the resolved tag.
-# Mend-hosted Renovate keeps them current under the shared P4suta policy.
 
 name: dependency-review
 
