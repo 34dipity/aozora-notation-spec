@@ -1,7 +1,7 @@
 name = "Notation specification"
 summary = "Unofficial Aozora Bunko notation specification and conformance tests"
 install = """
-git clone https://github.com/P4suta/aozora-notation-spec.git
+git clone https://github.com/34dipity/aozora-notation-spec.git
 cd aozora-notation-spec
 mise install
 """
@@ -17,4 +17,4 @@ apache_sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d3
 
 [[consent]]
 contributor = "Yasunobu"
-evidence = "https://github.com/P4suta/aozora-notation-spec/commit/48e5e9a5ba802aeb31541388664e530193092020"
+evidence = "https://github.com/34dipity/aozora-notation-spec/commit/48e5e9a5ba802aeb31541388664e530193092020"

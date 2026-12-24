@@ -5,7 +5,7 @@ Unofficial Aozora Bunko notation specification and conformance tests.
 ## Installation
 
 ```sh
-git clone https://github.com/P4suta/aozora-notation-spec.git
+git clone https://github.com/34dipity/aozora-notation-spec.git
 cd aozora-notation-spec
 mise install
 ```
